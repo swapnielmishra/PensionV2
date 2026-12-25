@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="mr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f14" id="metaThemeColor">
+<title>उच्च शिक्षण पेन्शन कॅल्क्युलेटर</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@300;400;500;600;700&family=Noto+Serif+Devanagari:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  :root,
+  [data-theme="dark"] {
+    --bg: #0d0f14;
+    --surface: #13161d;
+    --surface2: #1a1e27;
+    --border: #252a36;
+    --accent: #c9a84c;
+    --accent-hover: #dbb94f;
+    --accent-fg: #0d0f14;
+    --accent2: #7eb8d4;
+    --accent3: #6fcf97;
+    --accent-red: #eb5757;
+    --text: #e8e6e0;
+    --muted: #8b92ab;
+    --nps: #7eb8d4;
+    --ups: #c9a84c;
+    --rnps: #c39bd3;
+    --glow1: rgba(201,168,76,.05);
+    --glow2: rgba(126,184,212,.04);
+    --card-shadow: 0 4px 20px rgba(0,0,0,.22);
+    --row-border: rgba(37,42,54,.6);
+    --row-hover: rgba(201,168,76,.04);
+    --badge-bg: rgba(201,168,76,.1);
+    --badge-border: rgba(201,168,76,.25);
+    --pv-bg: rgba(111,207,151,.1);
+    --pv-border: rgba(111,207,151,.22);
+    --pv-lbl: rgba(111,207,151,.8);
+    --winner-bg: linear-gradient(135deg,rgba(111,207,151,.11),rgba(111,207,151,.04));
+    --nps-card-bg: linear-gradient(135deg,rgba(126,184,212,.09) 0%,rgba(126,184,212,.03) 100%);
+    --ups-card-bg: linear-gradient(135deg,rgba(201,168,76,.09) 0%,rgba(201,168,76,.03) 100%);
+    --rnps-card-bg: linear-gradient(135deg,rgba(195,155,211,.1) 0%,rgba(195,155,211,.03) 100%);
+    --err-bg: rgba(235,87,87,.12);
+    --err-text: #f08a8a;
+    --note-bg: rgba(126,184,212,.1);
+    --disclaimer-bg: rgba(126,184,212,.06);
+    color-scheme: dark;
+  }
+
+  [data-theme="light"] {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface2: #f8fafc;
+    --border: #dfe4ec;
+    --accent: #a67c1e;
+    --accent-hover: #8f6916;
+    --accent-fg: #ffffff;
+    --accent2: #1e6f92;
+    --accent3: #15803d;
+    --accent-red: #dc2626;
+    --text: #111827;
+    --muted: #525d73;
+    --nps: #1d6b8c;
+    --ups: #9a7016;
+    --rnps: #7c3aed;
+    --glow1: rgba(166,124,30,.05);
+    --glow2: rgba(29,107,140,.04);
+    --card-shadow: 0 2px 12px rgba(15,23,42,.06);
+    --row-border: #e5e9f0;
+    --row-hover: rgba(166,124,30,.04);
+    --badge-bg: rgba(166,124,30,.1);
+    --badge-border: rgba(166,124,30,.28);
+    --pv-bg: #ecfdf5;
+    --pv-border: #a7f3d0;
+    --pv-lbl: #166534;
+    --winner-bg: linear-gradient(135deg,#ecfdf5,#f0fdf4);
+    --nps-card-bg: linear-gradient(135deg,#f0f9ff 0%,#ffffff 100%);
+    --ups-card-bg: linear-gradient(135deg,#fffbeb 0%,#ffffff 100%);
+    --rnps-card-bg: linear-gradient(135deg,#f5f3ff 0%,#ffffff 100%);
+    --err-bg: #fef2f2;
+    --err-text: #b91c1c;
+    --note-bg: #eff6ff;
+    --disclaimer-bg: #f8fafc;
+    color-scheme: light;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { scroll-behavior:smooth; }
+  body {
+    font-family:'DM Sans','Noto Sans Devanagari',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    overflow-x:hidden;
+    transition:background-color .25s ease, color .25s ease;
+  }
+  body::before { content:''; position:fixed; top:-30%; right:-20%; width:700px; height:700px; background:radial-gradient(circle,var(--glow1) 0%,transparent 70%); pointer-events:none; z-index:0; }
+  body::after  { content:''; position:fixed; bottom:-20%; left:-10%; width:500px; height:500px; background:radial-gradient(circle,var(--glow2) 0%,transparent 70%); pointer-events:none; z-index:0; }
+
+  .container { max-width:1180px; margin:0 auto; padding:0 20px; position:relative; z-index:1; }
+
+  /* ── Top Utility Bar (Theme + Language) ── */
+  .top-bar {
+    position:sticky; top:0; z-index:40;
+    background:color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+    padding:10px 0;
+  }
+  .top-bar-inner {
+    max-width:1180px; margin:0 auto; padding:0 20px;
+    display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  }
+  .brand-mini {
+    font-family:'Playfair Display','Noto Serif Devanagari',serif;
+    font-size:14px; font-weight:700; color:var(--accent);
+    display:flex; align-items:center; gap:7px; letter-spacing:-.01em;
+  }
+  .controls-group { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
+  .pill-toggle {
+    display:inline-flex; align-items:center;
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:100px; padding:3px; gap:2px;
+  }
+  .pill-toggle button {
+    border:none; background:transparent; color:var(--muted);
+    font-family:'DM Sans','Noto Sans Devanagari',sans-serif;
+    font-size:12px; font-weight:600;
+    padding:6px 12px; min-height:34px;
+    border-radius:100px; cursor:pointer; transition:all .2s;
+    display:inline-flex; align-items:center; gap:5px; white-space:nowrap;
+  }
+  .pill-toggle button.on { background:var(--accent); color:var(--accent-fg); box-shadow:0 2px 6px rgba(0,0,0,.15); }
+  .pill-toggle button:not(.on):hover { color:var(--text); }
+
+  /* ── Header ── */
+  header { padding:34px 0 28px; border-bottom:1px solid var(--border); margin-bottom:28px; }
+  .header-badge { display:inline-flex; align-items:center; gap:8px; background:var(--badge-bg); border:1px solid var(--badge-border); border-radius:100px; padding:5px 14px 5px 10px; font-size:11px; font-weight:600; letter-spacing:.07em; text-transform:uppercase; color:var(--accent); margin-bottom:16px; }
+  .header-badge span { width:6px; height:6px; border-radius:50%; background:var(--accent); display:block; animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  h1 { font-family:'Playfair Display','Noto Serif Devanagari',serif; font-size:clamp(26px,5vw,46px); font-weight:900; line-height:1.12; letter-spacing:-.02em; color:var(--text); margin-bottom:10px; }
+  h1 em { color:var(--accent); font-style:normal; }
+  .subtitle { color:var(--muted); font-size:14.5px; font-weight:400; max-width:580px; line-height:1.55; }
+
+  /* ── Cards & Form ── */
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:28px; margin-bottom:20px; box-shadow:var(--card-shadow); transition:border-color .2s, background-color .25s; }
+  .card:hover { border-color:var(--badge-border); }
+  .card-title { font-family:'Playfair Display','Noto Serif Devanagari',serif; font-size:18px; font-weight:700; color:var(--text); margin-bottom:6px; display:flex; align-items:center; gap:10px; }
+  .card-title .icon { width:32px; height:32px; flex-shrink:0; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:15px; background:var(--badge-bg); border:1px solid var(--badge-border); }
+  .card-desc { font-size:13px; color:var(--muted); margin-bottom:22px; line-height:1.55; }
+
+  .form-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:18px; }
+  .form-grid.cols-3 { grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); }
+  .field { display:flex; flex-direction:column; gap:6px; }
+  .field label { font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); display:flex; align-items:center; flex-wrap:wrap; gap:4px; }
+  .field input, .field select {
+    background:var(--surface2); border:1px solid var(--border); border-radius:10px;
+    padding:12px 14px; min-height:46px;
+    font-family:'DM Sans','Noto Sans Devanagari',sans-serif; font-size:15px; color:var(--text);
+    width:100%; outline:none; transition:all .2s;
+  }
+  .field select { cursor:pointer; }
+  .field input:focus,.field select:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--badge-bg); }
+  .field input[readonly] { color:var(--accent); font-family:'DM Mono','Noto Sans Devanagari',monospace; font-size:14px; cursor:not-allowed; opacity:.9; }
+  .field-hint { font-size:11.5px; color:var(--muted); margin-top:2px; line-height:1.45; }
+
+  .adv-link {
+    display:flex; align-items:center; gap:10px; width:100%; margin:0 0 20px;
+    padding:14px 18px; min-height:50px;
+    background:var(--surface); border:1px dashed var(--badge-border);
+    border-radius:12px; color:var(--accent); font-family:inherit;
+    font-size:14px; font-weight:600; cursor:pointer; transition:all .2s; text-align:left;
+  }
+  .adv-link:hover { background:var(--badge-bg); border-style:solid; }
+  .adv-link .arrow { margin-left:auto; font-size:16px; }
+
+  .form-msg { display:none; margin:0 0 16px; padding:12px 16px; border-radius:10px; font-size:13px; line-height:1.6; }
+  .form-msg.err  { background:var(--err-bg); border:1px solid rgba(235,87,87,.35); color:var(--err-text); }
+  .form-msg.note { background:var(--note-bg); border:1px solid rgba(126,184,212,.3); color:var(--nps); }
+  .mini-btn { padding:3px 9px; border:1px solid var(--border); border-radius:100px; background:transparent; color:var(--accent); font-size:10.5px; font-weight:600; cursor:pointer; text-transform:none; letter-spacing:0; font-family:inherit; }
+  .mini-btn:hover { border-color:var(--accent); }
+
+  .calc-btn {
+    width:100%; padding:16px 28px; min-height:54px;
+    background:var(--accent); color:var(--accent-fg);
+    border:none; border-radius:12px;
+    font-family:'DM Sans','Noto Sans Devanagari',sans-serif;
+    font-size:16px; font-weight:700; cursor:pointer; transition:all .2s; letter-spacing:.02em; margin-top:6px;
+    box-shadow:0 4px 16px rgba(0,0,0,.15);
+  }
+  .calc-btn:hover { background:var(--accent-hover); transform:translateY(-1px); }
+  .calc-btn:active { transform:translateY(0); }
+
+  .pay-ref-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:10px; text-align:center; }
+
+  /* ── Results ── */
+  #results { display:none; animation:fadeSlide .45s ease both; }
+  @keyframes fadeSlide { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+  .results-header { text-align:center; padding:24px 0 22px; }
+  .results-header h2 { font-family:'Playfair Display','Noto Serif Devanagari',serif; font-size:clamp(24px,4vw,32px); font-weight:700; margin-bottom:6px; }
+  .report-emp-name {
+    display:inline-flex; align-items:center; gap:8px;
+    margin:10px auto 4px; padding:7px 18px;
+    background:var(--badge-bg); border:1px solid var(--badge-border);
+    border-radius:100px; font-size:15px; font-weight:700; color:var(--text);
+  }
+
+  .top-actions { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-bottom:24px; }
+
+  .summary-chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:26px; }
+  .chip { background:var(--surface); border:1px solid var(--border); border-radius:100px; padding:7px 14px; font-size:12.5px; color:var(--muted); }
+  .chip strong { color:var(--text); font-weight:600; }
+
+  .compare-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:18px; margin-bottom:24px; }
+  .scheme-card { border-radius:16px; padding:24px; position:relative; overflow:hidden; box-shadow:var(--card-shadow); }
+  .scheme-card.nps  { background:var(--nps-card-bg);  border:1px solid rgba(126,184,212,.35); }
+  .scheme-card.ups  { background:var(--ups-card-bg);  border:1px solid rgba(201,168,76,.35); }
+  .scheme-card.rnps { background:var(--rnps-card-bg); border:1px solid rgba(195,155,211,.38); }
+  .scheme-label { font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; margin-bottom:6px; }
+  .scheme-card.nps  .scheme-label { color:var(--nps); }
+  .scheme-card.ups  .scheme-label { color:var(--ups); }
+  .scheme-card.rnps .scheme-label { color:var(--rnps); }
+  .scheme-name { font-family:'Playfair Display','Noto Serif Devanagari',serif; font-size:20px; font-weight:700; margin-bottom:18px; }
+  .metric { margin-bottom:14px; padding-bottom:14px; border-bottom:1px solid var(--border); }
+  .metric:last-child { border-bottom:none; margin-bottom:0; padding-bottom:0; }
+  .metric-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:4px; }
+  .metric-value { font-family:'DM Mono','Noto Sans Devanagari',monospace; font-size:21px; font-weight:600; color:var(--text); word-break:break-word; }
+  .metric-value.highlight-nps  { color:var(--nps); }
+  .metric-value.highlight-ups  { color:var(--ups); }
+  .metric-value.highlight-rnps { color:var(--rnps); }
+  .metric-sub { font-size:12px; color:var(--muted); margin-top:3px; line-height:1.45; }
+  .pv-badge { display:inline-flex; align-items:center; gap:5px; background:var(--pv-bg); border:1px solid var(--pv-border); border-radius:6px; padding:3px 9px; margin-top:6px; font-size:11.5px; color:var(--accent3); font-family:'DM Mono','Noto Sans Devanagari',monospace; font-weight:500; }
+  .pv-badge .pv-lbl { font-family:'DM Sans','Noto Sans Devanagari',sans-serif; font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:var(--pv-lbl); margin-right:2px; }
+
+  .winner-banner { background:var(--winner-bg); border:1px solid var(--pv-border); border-radius:14px; padding:18px 20px; display:flex; align-items:flex-start; gap:14px; margin-bottom:20px; }
+  .winner-icon { font-size:26px; line-height:1; flex-shrink:0; }
+  .winner-text h3 { font-size:15px; font-weight:700; color:var(--accent3); margin-bottom:4px; line-height:1.35; }
+  .winner-text p { font-size:13px; color:var(--muted); line-height:1.55; }
+
+  .pv-banner { background:var(--winner-bg); border:1px solid var(--pv-border); border-radius:14px; padding:18px 20px; margin-bottom:22px; display:none; }
+  .pv-banner-title { font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--accent3); margin-bottom:8px; }
+
+  .section-heading { font-family:'Playfair Display','Noto Serif Devanagari',serif; font-size:19px; font-weight:700; margin-bottom:18px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+
+  /* ── Chart Tabs (horizontally scrollable on mobile) ── */
+  .chart-tabs {
+    display:flex; gap:8px; margin-bottom:18px;
+    overflow-x:auto; -webkit-overflow-scrolling:touch;
+    scrollbar-width:none; padding-bottom:4px;
+  }
+  .chart-tabs::-webkit-scrollbar { display:none; }
+  .chart-tab {
+    flex:0 0 auto;
+    padding:9px 16px; min-height:38px; border-radius:100px;
+    border:1px solid var(--border); background:var(--surface2); color:var(--muted);
+    font-family:'DM Sans','Noto Sans Devanagari',sans-serif; font-size:13px; font-weight:600;
+    cursor:pointer; transition:all .2s; white-space:nowrap;
+  }
+  .chart-tab.active { background:var(--accent); color:var(--accent-fg); border-color:var(--accent); }
+  .chart-wrap { position:relative; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:16px; height:320px; }
+  .chart-panel { display:none; }
+  .chart-panel.active { display:block; }
+
+  /* ── Timeline ── */
+  .timeline { position:relative; padding-left:28px; }
+  .timeline::before { content:''; position:absolute; left:9px; top:0; bottom:0; width:1.5px; background:linear-gradient(to bottom,var(--accent),var(--border) 85%,transparent); }
+  .timeline-item { position:relative; margin-bottom:16px; padding:14px 16px; background:var(--surface2); border:1px solid var(--border); border-radius:12px; transition:border-color .2s; }
+  .timeline-item:last-child { margin-bottom:0; }
+  .timeline-item::before { content:''; position:absolute; left:-24px; top:20px; width:10px; height:10px; border-radius:50%; background:var(--accent); border:2px solid var(--bg); box-shadow:0 0 0 2px var(--accent); }
+  .timeline-year { font-family:'DM Mono','Noto Sans Devanagari',monospace; font-size:11.5px; color:var(--accent); font-weight:600; margin-bottom:3px; }
+  .timeline-event { font-size:14px; font-weight:600; color:var(--text); margin-bottom:3px; }
+  .timeline-detail { font-size:12.5px; color:var(--muted); line-height:1.5; }
+
+  /* ── Table (Sticky Year column for mobile swipe) ── */
+  .table-hint { display:none; font-size:11.5px; color:var(--muted); margin-bottom:8px; }
+  .table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; border-radius:10px; border:1px solid var(--border); }
+  table { width:100%; border-collapse:collapse; font-size:13px; min-width:540px; }
+  thead tr { border-bottom:1px solid var(--border); background:var(--surface2); }
+  th { text-align:left; padding:11px 12px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); white-space:nowrap; }
+  td { padding:11px 12px; border-bottom:1px solid var(--row-border); color:var(--text); vertical-align:middle; }
+  tbody tr:hover { background:var(--row-hover); }
+  tbody tr:last-child td { border-bottom:none; }
+  .tag { display:inline-block; padding:2px 8px; border-radius:100px; font-size:10.5px; font-weight:600; margin-left:4px; white-space:nowrap; }
+  .tag.promo { background:var(--badge-bg); color:var(--accent); }
+  .tag.paycomm { background:var(--note-bg); color:var(--nps); }
+  .tag.retire { background:var(--err-bg); color:var(--accent-red); }
+  .tag.join { background:var(--pv-bg); color:var(--accent3); }
+  .mono { font-family:'DM Mono','Noto Sans Devanagari',monospace; }
+
+  .disclaimer { background:var(--disclaimer-bg); border:1px solid var(--border); border-radius:10px; padding:14px 18px; font-size:12px; color:var(--muted); line-height:1.65; margin-top:20px; }
+
+  .action-row { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:26px; }
+  .btn-secondary, .btn-primary-soft, .btn-pdf {
+    padding:12px 22px; min-height:46px; border-radius:10px;
+    font-family:'DM Sans','Noto Sans Devanagari',sans-serif; font-size:14px; font-weight:600;
+    cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .btn-secondary { background:transparent; border:1px solid var(--border); color:var(--muted); }
+  .btn-secondary:hover { border-color:var(--accent); color:var(--accent); }
+  .btn-primary-soft { background:var(--badge-bg); border:1px solid var(--badge-border); color:var(--accent); }
+  .btn-primary-soft:hover { background:var(--accent); color:var(--accent-fg); }
+  .btn-pdf { background:var(--accent); border:1px solid var(--accent); color:var(--accent-fg); box-shadow:0 4px 14px rgba(0,0,0,.14); }
+  .btn-pdf:hover { background:var(--accent-hover); }
+  .btn-pdf:disabled { opacity:.65; cursor:wait; }
+
+  /* ── Footer ── */
+  footer { border-top:1px solid var(--border); padding:28px 0 24px; margin-top:44px; text-align:center; }
+  .footer-inner { display:inline-flex; flex-direction:column; align-items:center; gap:10px; }
+  .footer-badge { display:inline-flex; align-items:center; gap:12px; background:var(--badge-bg); border:1px solid var(--badge-border); border-radius:100px; padding:10px 24px; }
+  .footer-badge .cap { font-size:20px; }
+  .footer-name { font-family:'Playfair Display','Noto Serif Devanagari',serif; font-size:15px; font-weight:700; color:var(--accent); }
+  .footer-inst { font-size:12.5px; color:var(--muted); margin-top:1px; letter-spacing:.03em; }
+  .footer-divider { width:32px; height:1px; background:var(--border); margin:2px auto; }
+  .footer-copy { font-size:11px; color:var(--muted); letter-spacing:.06em; text-transform:uppercase; }
+
+  /* ── Mobile Responsive Overrides ── */
+  @media(max-width:720px){
+    .container { padding:0 14px; }
+    .top-bar-inner { padding:0 14px; justify-content:center; }
+    .brand-mini { display:none; }
+    .controls-group { width:100%; justify-content:space-between; }
+    .pill-toggle button { padding:6px 10px; font-size:11.5px; }
+    header { padding:22px 0 20px; margin-bottom:20px; }
+    .header-badge { font-size:10px; margin-bottom:12px; }
+    .subtitle { font-size:13.5px; }
+    .card { padding:18px 14px; border-radius:14px; margin-bottom:16px; }
+    .card-title { font-size:16.5px; }
+    .card-desc { font-size:12.5px; margin-bottom:18px; }
+    .form-grid, .form-grid.cols-3 { grid-template-columns:1fr; gap:14px; }
+    /* 16px prevents iOS Safari zoom on input focus */
+    .field input, .field select { font-size:16px; padding:12px 13px; }
+    .compare-grid { grid-template-columns:1fr; gap:14px; }
+    .scheme-card { padding:18px 16px; }
+    .metric-value { font-size:19px; }
+    .summary-chips { gap:6px; margin-bottom:20px; }
+    .chip { font-size:12px; padding:6px 11px; }
+    .chart-wrap { height:260px; padding:10px; }
+    .table-hint { display:block; }
+    table th:first-child, table td:first-child { position:sticky; left:0; background:var(--surface); z-index:2; border-right:1px solid var(--border); }
+    thead th:first-child { background:var(--surface2); }
+    .action-row, .top-actions { flex-direction:column; }
+    .action-row button, .top-actions button { width:100%; }
+    .pay-ref-grid { grid-template-columns:repeat(2,1fr); }
+  }
+
+  /* ── PDF Export Mode (forces clean white ink-saving layout during html2pdf capture) ── */
+  .pdf-export-mode,
+  .pdf-export-mode * {
+    transition:none !important;
+    animation:none !important;
+  }
+  .pdf-export-mode {
+    background:#ffffff !important;
+    color:#111827 !important;
+    padding:12px !important;
+  }
+  .pdf-export-mode .top-actions,
+  .pdf-export-mode .action-row,
+  .pdf-export-mode .chart-tabs,
+  .pdf-export-mode .table-hint,
+  .pdf-export-mode .visual-compare-card { display:none !important; }
+  .pdf-export-mode .card,
+  .pdf-export-mode .scheme-card,
+  .pdf-export-mode .winner-banner,
+  .pdf-export-mode .pv-banner,
+  .pdf-export-mode .timeline-item {
+    background:#ffffff !important;
+    border:1px solid #d1d5db !important;
+    box-shadow:none !important;
+    break-inside:avoid;
+    page-break-inside:avoid;
+  }
+  .pdf-export-mode .timeline-card {
+    page-break-before:always;
+    break-before:page;
+    page-break-after:always;
+    break-after:page;
+    padding:16px 18px !important;
+    margin-bottom:0 !important;
+  }
+  .pdf-export-mode .timeline-card .section-heading {
+    font-size:16px !important;
+    margin-bottom:10px !important;
+    padding-bottom:6px !important;
+  }
+  .pdf-export-mode .timeline {
+    padding-left:20px !important;
+  }
+  .pdf-export-mode .timeline::before {
+    left:6px !important;
+  }
+  .pdf-export-mode .timeline-item {
+    margin-bottom:7px !important;
+    padding:7px 11px !important;
+    border-radius:8px !important;
+  }
+  .pdf-export-mode .timeline-item::before {
+    left:-18px !important;
+    top:12px !important;
+    width:8px !important;
+    height:8px !important;
+  }
+  .pdf-export-mode .timeline-year { font-size:10px !important; margin-bottom:1px !important; }
+  .pdf-export-mode .timeline-event { font-size:12px !important; margin-bottom:1px !important; }
+  .pdf-export-mode .timeline-detail { font-size:10.5px !important; line-height:1.35 !important; }
+  .pdf-export-mode .report-emp-name { background:#f9fafb !important; border:1px solid #d1d5db !important; color:#111827 !important; }
+  .pdf-export-mode .table-wrap { overflow:visible !important; }
+  .pdf-export-mode table { min-width:0 !important; font-size:11.5px !important; }
+  .pdf-export-mode .disclaimer { margin-top:12px !important; margin-bottom:0 !important; padding:10px 14px !important; font-size:11px !important; }
+
+  /* ── Print-friendly Light Stylesheet (conserves ink) ── */
+  @media print {
+    :root, [data-theme="dark"], [data-theme="light"] {
+      --bg:#ffffff; --surface:#ffffff; --surface2:#f8fafc; --border:#d1d5db;
+      --text:#111827; --muted:#4b5563; --accent:#926c15; --nps:#1d5c7a; --ups:#8c6514; --rnps:#6b3b8c; --accent3:#166534; --accent-red:#b91c1c;
+    }
+    body { background:#ffffff !important; color:#111827 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    body::before, body::after { display:none !important; }
+    .top-bar, .top-actions, .action-row, .chart-tabs, .adv-link, .calc-btn, #form-section, .table-hint, .visual-compare-card, footer { display:none !important; }
+    header { padding:10px 0 8px; margin-bottom:12px; border-bottom:2px solid #d1d5db; }
+    .header-badge { background:#f3f4f6; border-color:#d1d5db; color:#374151; }
+    .report-emp-name { background:#f9fafb !important; border:1px solid #d1d5db !important; color:#111827 !important; }
+    .card, .scheme-card, .winner-banner, .pv-banner, .timeline-item {
+      background:#ffffff !important; border:1px solid #d1d5db !important; box-shadow:none !important; break-inside:avoid; page-break-inside:avoid;
+    }
+    .compare-grid { grid-template-columns:repeat(3,1fr) !important; gap:10px; }
+    .scheme-card { padding:14px; }
+    .metric-value { font-size:16px; }
+    .pv-badge { background:#ecfdf5 !important; border-color:#a7f3d0 !important; color:#166534 !important; }
+    .pv-badge .pv-lbl { color:#166534 !important; }
+    .timeline-card {
+      page-break-before:always; break-before:page;
+      page-break-after:always; break-after:page;
+      padding:14px 16px !important; margin-bottom:0 !important;
+    }
+    .timeline-card .section-heading { font-size:16px !important; margin-bottom:10px !important; padding-bottom:6px !important; }
+    .timeline { padding-left:20px !important; }
+    .timeline::before { left:6px !important; }
+    .timeline-item { margin-bottom:6px !important; padding:6px 10px !important; border-radius:8px !important; }
+    .timeline-item::before { left:-18px !important; top:11px !important; width:8px !important; height:8px !important; }
+    .timeline-year { font-size:10px !important; margin-bottom:1px !important; }
+    .timeline-event { font-size:12px !important; margin-bottom:1px !important; }
+    .timeline-detail { font-size:10.5px !important; line-height:1.35 !important; }
+    .table-wrap { overflow:visible !important; }
+    table { min-width:0 !important; font-size:11.5px !important; }
+    .disclaimer { background:#f9fafb !important; border-color:#d1d5db !important; color:#374151 !important; margin-top:12px !important; margin-bottom:0 !important; padding:10px 14px !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════ STICKY TOP BAR ══════════════════════ -->
+<nav class="top-bar" aria-label="Theme and language settings">
+  <div class="top-bar-inner">
+    <div class="brand-mini">🎓 <span>Higher Education Pension Calculator</span></div>
+    <div class="controls-group">
+      <div class="pill-toggle theme-toggle" role="group" aria-label="Theme">
+        <button type="button" id="themeLight" onclick="setTheme('light')" title="Light theme">☀️ <span class="th-lbl">Light</span></button>
+        <button type="button" id="themeDark"  onclick="setTheme('dark')"  title="Dark theme">🌙 <span class="th-lbl">Dark</span></button>
+        <button type="button" id="themeSys"   onclick="setTheme('system')" title="System theme">💻 <span class="th-lbl">System</span></button>
+      </div>
+      <div class="pill-toggle lang-toggle" role="group" aria-label="Language">
+        <button type="button" id="langMr" onclick="setLang('mr')">मराठी</button>
+        <button type="button" id="langEn" onclick="setLang('en')">English</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <header>
+    <div class="header-badge"><span></span>UGC 7th Pay Commission · NPS vs UPS vs RNPS</div>
+    <h1>Higher Education<br><em>Pension Calculator</em></h1>
+    <p class="subtitle">Comprehensive retirement planning for university lecturers, assistant professors, associate professors &amp; professors under UGC pay scales.</p>
+  </header>
+
+  <!-- ══════════════════════ INPUT FORM ══════════════════════ -->
+  <div id="form-section">
+
+    <div class="card">
+      <div class="card-title"><span class="icon">👤</span> Personal &amp; Service Details</div>
+      <p class="card-desc">Enter employee name, joining date, date of birth and present NPS corpus. Everything else uses default assumptions — open Advance Configuration to change them.</p>
+      <div class="form-grid">
+        <div class="field">
+          <label>Employee Name (Optional)</label>
+          <input type="text" id="empName" placeholder="e.g. Dr. Rajesh Sharma" autocomplete="name">
+          <span class="field-hint">Displayed on your report, PDF &amp; printout</span>
+        </div>
+        <div class="field">
+          <label>Date of Joining Service</label>
+          <input type="date" id="joiningDate" onchange="computeDerived()" oninput="computeDerived()">
+        </div>
+        <div class="field">
+          <label>Date of Birth</label>
+          <input type="date" id="dob" onchange="computeDerived()" oninput="computeDerived()">
+        </div>
+        <div class="field">
+          <label>Retirement Age (Years)</label>
+          <select id="retAge" onchange="computeDerived()">
+            <option value="60" selected>60 years (Maharashtra Govt / Aided Colleges)</option>
+            <option value="62">62 years (State Universities)</option>
+            <option value="65">65 years (UGC / Central Institutions)</option>
+          </select>
+          <span class="field-hint">Select applicable superannuation age for your institution</span>
+        </div>
+        <div class="field"><label>Present NPS Corpus (₹)</label><input type="number" id="npsCorpus" value="0" min="0" inputmode="numeric"><span class="field-hint">Current accumulated corpus</span></div>
+        <div class="field">
+          <label>Retirement Date</label>
+          <input type="text" id="retirementDate" readonly placeholder="Auto-computed">
+          <span class="field-hint">Last day of the month of turning retirement age (born on the 1st: previous month-end)</span>
+        </div>
+        <div class="field">
+          <label>Total Service (Years)</label>
+          <input type="text" id="totalService" readonly placeholder="Auto-computed">
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="adv-link" id="advToggle" aria-expanded="false" onclick="toggleAdvanced()"><span class="gear">⚙</span><span>Advance Configuration</span><span class="arrow" id="advArrow">▸</span></button>
+    <div id="advancedSettings" style="display:none">
+
+    <div class="card">
+      <div class="card-title"><span class="icon">💰</span> Pay Scale Configuration</div>
+      <p class="card-desc">If joined before January 1, 2016, 6th CPC grade pay is used first; 7th CPC (fitment 2.57×) is applied automatically from January 2016. All CAS promotion years are counted from date of joining (enter 0 to skip a stage).</p>
+      <div class="form-grid">
+        <div class="field">
+          <label>Starting Basic Pay (₹)</label>
+          <input type="number" id="startingBasic" value="57700" min="1000" inputmode="numeric" onchange="updateStartingPayHint(false)">
+          <span class="field-hint" id="startingBasicHint">Level 10 – 7th CPC (joined on/after January 2016)</span>
+        </div>
+        <div class="field">
+          <label>Sr. Scale – Level 11 After (Years)</label>
+          <input type="number" id="lvl11PromoYrs" value="4" min="0" max="35" inputmode="numeric">
+          <span class="field-hint">UGC CAS Stage 2 (₹68,900) · 4 yrs w/ Ph.D., 6 yrs w/o · 0 to skip</span>
+        </div>
+        <div class="field">
+          <label>Sel. Grade – Level 12 After (Years)</label>
+          <input type="number" id="lvl12PromoYrs" value="9" min="0" max="35" inputmode="numeric">
+          <span class="field-hint">UGC CAS Stage 3 (₹79,800) · Typical 9–11 yrs · 0 to skip</span>
+        </div>
+        <div class="field">
+          <label>Assoc. Prof. After (Years from Joining)</label>
+          <input type="number" id="assocPromoYrs" value="12" min="0" max="35" inputmode="numeric">
+          <span class="field-hint">Level 13A (₹1,31,400) · Default 12 yrs · 0 to skip</span>
+        </div>
+        <div class="field">
+          <label>Professor After (Years from Joining)</label>
+          <input type="number" id="profPromoYrs" value="15" min="0" max="40" inputmode="numeric">
+          <span class="field-hint">Level 14 (₹1,44,200) · Default 15 yrs · 0 to skip</span>
+        </div>
+        <div class="field"><label>Current Basic Pay (₹) – optional</label><input type="number" id="currentBasic" min="0" inputmode="numeric" placeholder="As per latest 7th CPC pay slip"><span class="field-hint">If filled, future pay is projected from this 7th CPC basic (8th CPC fitment applies on top if enabled)</span></div>
+        <div class="field"><label>Annual Increment Date</label><select id="incMonth"><option value="7" selected>1 July</option><option value="1">1 January</option></select><span class="field-hint">An increment falling after your retirement date is not counted</span></div>
+      </div>
+      <div style="margin-top:20px;">
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;">
+          <!-- 6th CPC -->
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;">6th CPC (Pre January 2016) — Grade Pay + Basic</div>
+          <div class="pay-ref-grid" style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+            <div><div style="color:var(--muted);font-size:11px;margin-bottom:4px;">Asst. Prof. (Stage 1)</div><div style="font-family:'DM Mono','Noto Sans Devanagari',monospace;color:var(--accent3);font-size:12.5px;">₹15,600 + GP ₹6,000</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">PB-3 · Basic ₹21,600</div></div>
+            <div><div style="color:var(--muted);font-size:11px;margin-bottom:4px;">Sr. Scale (Stage 2)</div><div style="font-family:'DM Mono','Noto Sans Devanagari',monospace;color:var(--accent3);font-size:12.5px;">₹15,600 + GP ₹7,000</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">PB-3 · Basic ₹22,600</div></div>
+            <div><div style="color:var(--muted);font-size:11px;margin-bottom:4px;">Sel. Grade (Stage 3)</div><div style="font-family:'DM Mono','Noto Sans Devanagari',monospace;color:var(--accent3);font-size:12.5px;">₹15,600 + GP ₹8,000</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">PB-3 · Basic ₹23,600</div></div>
+            <div><div style="color:var(--muted);font-size:11px;margin-bottom:4px;">Assoc. Professor</div><div style="font-family:'DM Mono','Noto Sans Devanagari',monospace;color:var(--accent);font-size:12.5px;">₹37,400 + GP ₹9,000</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">PB-4 · Basic ₹46,400</div></div>
+            <div><div style="color:var(--muted);font-size:11px;margin-bottom:4px;">Professor</div><div style="font-family:'DM Mono','Noto Sans Devanagari',monospace;color:var(--nps);font-size:12.5px;">₹37,400 + GP ₹10,000</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">PB-4 · Basic ₹47,400</div></div>
+          </div>
+          <!-- 7th CPC -->
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;">7th CPC (From January 1, 2016) — UGC Pay Matrix (Fitment 2.57×)</div>
+          <div class="pay-ref-grid">
+            <div><div style="color:var(--muted);font-size:11px;margin-bottom:6px;">Asst. Prof. (Stage 1)</div><div style="font-family:'DM Mono','Noto Sans Devanagari',monospace;color:var(--accent3);font-size:14.5px;">₹57,700</div><div style="font-size:11px;color:var(--muted);margin-top:3px;">Level 10</div></div>
+            <div><div style="color:var(--muted);font-size:11px;margin-bottom:6px;">Sr. Scale (Stage 2)</div><div style="font-family:'DM Mono','Noto Sans Devanagari',monospace;color:var(--accent3);font-size:14.5px;">₹68,900</div><div style="font-size:11px;color:var(--muted);margin-top:3px;">Level 11</div></div>
+            <div><div style="color:var(--muted);font-size:11px;margin-bottom:6px;">Sel. Grade (Stage 3)</div><div style="font-family:'DM Mono','Noto Sans Devanagari',monospace;color:var(--accent3);font-size:14.5px;">₹79,800</div><div style="font-size:11px;color:var(--muted);margin-top:3px;">Level 12</div></div>
+            <div><div style="color:var(--muted);font-size:11px;margin-bottom:6px;">Assoc. Professor</div><div style="font-family:'DM Mono','Noto Sans Devanagari',monospace;color:var(--accent);font-size:14.5px;">₹1,31,400</div><div style="font-size:11px;color:var(--muted);margin-top:3px;">Level 13A</div></div>
+            <div><div style="color:var(--muted);font-size:11px;margin-bottom:6px;">Professor</div><div style="font-family:'DM Mono','Noto Sans Devanagari',monospace;color:var(--nps);font-size:14.5px;">₹1,44,200</div><div style="font-size:11px;color:var(--muted);margin-top:3px;">Level 14</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📋</span> Future Pay Commission Multipliers</div>
+      <p class="card-desc">Estimated fitment factors for future pay commissions (8th CPC notional date 2026, 9th from 2036, 10th from 2046). 8th CPC is not yet officially notified (7th CPC DA is 63% as of Jul 2026). A commission dated after your retirement is ignored.</p>
+      <div class="form-grid cols-3">
+        <div class="field"><label>Consider Future Pay Commissions?</label>
+          <select id="cpcMaster" onchange="syncCpcToggles()"><option value="yes" selected>Yes – apply the commissions selected below</option><option value="no">No – ignore all future commissions</option></select>
+          <span class="field-hint">If No, basic stays on the 7th CPC scale and DA keeps growing without any reset</span></div>
+        <div class="field"><label>Include 8th CPC?</label><select id="cpc8on" onchange="syncCpcToggles()"><option value="yes" selected>Yes</option><option value="no">No</option></select><span class="field-hint">Notional date 1 Jan 2026 (report due 2027)</span></div>
+        <div class="field"><label>8th CPC Year</label><input type="number" id="cpc8year" value="2026" inputmode="numeric"></div>
+        <div class="field"><label>8th CPC Fitment Factor</label><input type="number" id="cpc8factor" value="1.92" step="0.01" inputmode="decimal"><span class="field-hint">Expected ~1.92×</span></div>
+        <div class="field"><label>Include 9th CPC?</label><select id="cpc9on" onchange="syncCpcToggles()"><option value="yes" selected>Yes</option><option value="no">No</option></select></div>
+        <div class="field"><label>9th CPC Year</label><input type="number" id="cpc9year" value="2036" inputmode="numeric"></div>
+        <div class="field"><label>9th CPC Fitment Factor</label><input type="number" id="cpc9factor" value="1.92" step="0.01" inputmode="decimal"></div>
+        <div class="field"><label>Include 10th CPC?</label><select id="cpc10on" onchange="syncCpcToggles()"><option value="yes" selected>Yes</option><option value="no">No</option></select></div>
+        <div class="field"><label>10th CPC Year</label><input type="number" id="cpc10year" value="2046" inputmode="numeric"></div>
+        <div class="field"><label>10th CPC Fitment Factor</label><input type="number" id="cpc10factor" value="1.92" step="0.01" inputmode="decimal"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📈</span> NPS Configuration</div>
+      <p class="card-desc">Employer contribution was <strong style="color:var(--accent)">10%</strong> until March 2019, then raised to <strong style="color:var(--accent)">14%</strong> from April 1, 2019. The calculator applies the correct rate automatically month by month.</p>
+      <div class="form-grid">
+        <div class="field"><label>Expected NPS Return (% p.a.)</label><input type="number" id="npsReturn" value="9" step="0.1" inputmode="decimal"><span class="field-hint">Historical avg ~9–10%</span></div>
+        <div class="field"><label>Employee Contribution (%)</label><input type="number" id="npsEmpPct" value="10" inputmode="decimal"><span class="field-hint">10% of Basic + DA (fixed)</span></div>
+        <div class="field"><label>Employer % (pre Apr 2019)</label><input type="number" id="npsEmpRPctOld" value="10" inputmode="decimal"><span class="field-hint">Was 10% before April 1, 2019</span></div>
+        <div class="field"><label>Employer % (from Apr 2019)</label><input type="number" id="npsEmpRPct" value="14" inputmode="decimal"><span class="field-hint">Raised to 14% from April 1, 2019</span></div>
+        <div class="field"><label>Annuity Rate (% p.a.)</label><input type="number" id="annuityRate" value="6" step="0.1" inputmode="decimal"><span class="field-hint">Corpus → pension conversion</span></div>
+        <div class="field"><label>Annuity Purchase %</label><input type="number" id="annuityPct" value="40" min="40" max="100" inputmode="numeric"><span class="field-hint">Min 40% must be annuitised</span></div>
+        <div class="field"><label>Invest Lump Sum in FD?</label>
+          <select id="fdInvest"><option value="yes" selected>Yes – add FD interest to pension</option><option value="no">No – ignore lump sum income</option></select>
+          <span class="field-hint">Lump sum (100% − annuity %) placed in Fixed Deposit</span></div>
+        <div class="field"><label>FD Interest Rate (% p.a.)</label><input type="number" id="fdRate" value="7" step="0.1" min="0" max="15" inputmode="decimal"><span class="field-hint">Monthly interest is added to NPS pension (principal stays intact)</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🏛️</span> UPS Option &amp; Contribution Rates</div>
+      <p class="card-desc">If you opt for UPS, the government contribution changes from the opt-in month. Enter the month you opt for UPS; before that date NPS rates apply.</p>
+      <div class="form-grid">
+        <div class="field"><label>UPS Opt-in Date</label><input type="date" id="upsOptDate"><span class="field-hint">UPS contribution rates apply from this month. Default 1 January 2027.</span></div>
+        <div class="field"><label>UPS Govt Contribution – Your Account (%)</label><input type="number" id="upsGovtInd" value="10" step="0.5" min="0" max="30" inputmode="decimal"><span class="field-hint">Credited to your individual corpus (matches your 10%)</span></div>
+        <div class="field"><label>UPS Govt Contribution – Common Pool (%)</label><input type="number" id="upsGovtPool" value="8.5" step="0.5" min="0" max="30" inputmode="decimal"><span class="field-hint">Paid to the pool corpus – not credited to you</span></div>
+        <div class="field"><label>UPS Corpus Withdrawal at Retirement (%)</label><input type="number" id="upsWithdrawPct" value="0" min="0" max="60" step="5" inputmode="numeric"><span class="field-hint">Optional 0–60% withdrawal of individual corpus; assured UPS pension reduces proportionately by the same %</span></div>
+      </div>
+      <div class="table-wrap" style="margin-top:20px;">
+        <table style="min-width:380px;">
+          <thead><tr><th>Particulars</th><th>UPS (Central)</th><th>Maharashtra RNPS / NPS</th></tr></thead>
+          <tbody>
+            <tr><td>Employee contribution</td><td class="mono">10%</td><td class="mono">10%</td></tr>
+            <tr><td>Government contribution</td><td class="mono"><strong>18.5%</strong></td><td class="mono"><strong>14%</strong></td></tr>
+            <tr><td>Total contribution</td><td class="mono">28.5%</td><td class="mono">24%</td></tr>
+            <tr><td>Govt contribution to individual pension account</td><td class="mono">10%</td><td class="mono">14%</td></tr>
+            <tr><td>Additional govt contribution to common pool</td><td class="mono">8.5%</td><td class="mono">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📊</span> Dearness Allowance &amp; Assumptions</div>
+      <p class="card-desc">DA growth rate used between pay commissions for gross pay &amp; pension calculations.</p>
+      <div class="form-grid">
+        <div class="field"><label>DA Growth Rate (% per year)</label><input type="number" id="daGrowth" value="6" step="0.5" inputmode="decimal" onchange="computeDerived()"><span class="field-hint">DA resets to 0 after each Pay Commission, then grows at this rate</span></div>
+        <div class="field">
+          <label>DA at Retirement (%) <span style="color:var(--accent);font-size:10px;font-weight:700;">EDITABLE</span> <button type="button" class="mini-btn" onclick="resetDaAuto()">↺ Reset to auto</button></label>
+          <input type="number" id="daAtRetirement" placeholder="Auto-computed — override if needed" step="any" min="0" inputmode="decimal" style="color:var(--accent3);">
+          <span class="field-hint">Auto-filled from the last pay-commission reset + growth. Type any value to override it; clear the box or tap Reset to go back to auto.</span>
+        </div>
+        <div class="field"><label>Gratuity Ceiling (₹)</label><input type="number" id="gratuityCap" value="2500000" step="100000" min="0" inputmode="numeric"><span class="field-hint">Central govt: ₹25 lakh (from 1 Jan 2024). State / aided colleges: enter the ceiling in your rules.</span></div>
+        <div class="field"><label>Inflation Rate for PV (% p.a.)</label><input type="number" id="inflationRate" value="6" step="0.5" min="1" max="20" inputmode="decimal"><span class="field-hint">Used to discount future values to today's money</span></div>
+      </div>
+    </div>
+
+    </div><!-- /advancedSettings -->
+
+    <div id="formMsgErr" class="form-msg err" role="alert"></div>
+    <div id="formMsgNote" class="form-msg note"></div>
+    <button type="button" class="calc-btn" onclick="calculate()">⚡ Calculate Pension Benefits</button>
+  </div>
+
+  <!-- ══════════════════════ RESULTS ══════════════════════ -->
+  <div id="results">
+    <div class="results-header">
+      <h2>Pension Analysis Report</h2>
+      <div id="reportEmpName" class="report-emp-name" style="display:none;"></div>
+      <p style="color:var(--muted);font-size:13.5px;">Based on UGC Pay Commission &amp; projected career trajectory</p>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" class="btn-pdf" id="pdfBtnTop" onclick="saveAsPDF()">📄 Save Result as PDF</button>
+      <button type="button" class="btn-primary-soft" onclick="window.print()">🖨️ Print</button>
+      <button type="button" class="btn-secondary" onclick="resetForm()">← Recalculate</button>
+    </div>
+
+    <div class="summary-chips" id="summaryChips"></div>
+
+    <div class="winner-banner">
+      <div class="winner-icon">🏆</div>
+      <div class="winner-text">
+        <h3 id="winnerText"></h3>
+        <p id="winnerSub"></p>
+      </div>
+    </div>
+
+    <!-- PV Insight Banner -->
+    <div id="pvInsightBanner" class="pv-banner">
+      <div class="pv-banner-title">💡 Present Value Decoder — What Future Money Means in Today's Rupees</div>
+      <div id="pvInsightText" style="font-size:13.5px;color:var(--muted);line-height:1.75;"></div>
+    </div>
+
+    <!-- Scheme Cards -->
+    <div class="compare-grid">
+      <div class="scheme-card nps">
+        <div class="scheme-label">National Pension System</div>
+        <div class="scheme-name">NPS Benefit</div>
+        <div class="metric"><div class="metric-label">Projected Total Corpus</div><div class="metric-value highlight-nps" id="npsTotalCorpus">—</div><div class="metric-sub">At retirement</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvNpsCorpus">—</span></div></div>
+        <div class="metric"><div class="metric-label">Lump Sum (60% withdrawal)</div><div class="metric-value" id="npsLumpsum">—</div><div class="metric-sub" id="npsLumpsumNote">Tax-free on retirement withdrawal</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvNpsLumpsum">—</span></div></div>
+        <div class="metric"><div class="metric-label">Monthly Pension (Annuity + FD Interest)</div><div class="metric-value highlight-nps" id="npsMonthlyPension">—</div><div class="metric-sub" id="npsAnnuityNote">—</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvNpsPension">—</span>/mo</div></div>
+        <div class="metric"><div class="metric-label">Gratuity</div><div class="metric-value" id="npsGratuity">—</div><div class="metric-sub">¼ × (Basic+DA) × completed half-years (capped)</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvNpsGratuity">—</span></div></div>
+      </div>
+
+      <div class="scheme-card ups">
+        <div class="scheme-label">Unified Pension Scheme</div>
+        <div class="scheme-name">UPS Benefit</div>
+        <div class="metric"><div class="metric-label">Monthly Pension</div><div class="metric-value highlight-ups" id="upsMonthlyPension">—</div><div class="metric-sub" id="upsPensionNote">50% of last 12-month avg basic</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvUpsPension">—</span>/mo</div></div>
+        <div class="metric"><div class="metric-label">Pension incl. Dearness Relief (at retirement)</div><div class="metric-value highlight-ups" id="upsPensionDR">—</div><div class="metric-sub">Pension + DR @ estimated DA %</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvUpsPensionDR">—</span>/mo</div></div>
+        <div class="metric"><div class="metric-label">Family Pension</div><div class="metric-value" style="font-size:16px;" id="upsFamily">—</div><div class="metric-sub">60% of pension drawn at time of death + dearness relief</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvUpsFamily">—</span>/mo</div></div>
+        <div class="metric"><div class="metric-label">Lump Sum at Retirement</div><div class="metric-value" id="upsLumpsum">—</div><div class="metric-sub" id="upsLumpsumNote">1/10 of (Basic+DA) per 6m block</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvUpsLumpsum">—</span></div></div>
+        <div class="metric"><div class="metric-label">Gratuity</div><div class="metric-value" id="upsGratuity">—</div><div class="metric-sub">¼ × (Basic+DA) × completed half-years (capped)</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvUpsGratuity">—</span></div></div>
+        <div class="metric"><div class="metric-label">DA-linked Inflation Protection</div><div class="metric-value" style="font-size:16px;color:var(--accent3);">✓ Yes</div><div class="metric-sub">Pension rises with DA revisions</div></div>
+      </div>
+
+      <div class="scheme-card rnps">
+        <div class="scheme-label">Maharashtra Govt · Revised NPS</div>
+        <div class="scheme-name">RNPS Benefit</div>
+        <div class="metric"><div class="metric-label">Assured Monthly Pension</div><div class="metric-value highlight-rnps" id="rnpsPension">—</div><div class="metric-sub" id="rnpsPensionNote">—</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvRnpsPension">—</span>/mo</div></div>
+        <div class="metric"><div class="metric-label">Pension incl. Dearness Relief (at retirement)</div><div class="metric-value" id="rnpsPensionDR">—</div><div class="metric-sub">Pension + DR @ estimated DA %</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvRnpsPensionDR">—</span>/mo</div></div>
+        <div class="metric"><div class="metric-label">NPS Corpus Treatment</div><div class="metric-value" style="font-size:15px;" id="rnpsCorpusNote">—</div><div class="metric-sub">60% deposited with Govt · 40% annuity (adjusted against pension) · no NPS lump sum</div></div>
+        <div class="metric"><div class="metric-label">Gratuity</div><div class="metric-value" id="rnpsGratuity">—</div><div class="metric-sub">Retirement gratuity applies under RNPS</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvRnpsGratuity">—</span></div></div>
+        <div class="metric"><div class="metric-label">Family Pension</div><div class="metric-value" style="font-size:16px;" id="rnpsFamily">—</div><div class="metric-sub">60% of admissible pension + dearness relief</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvRnpsFamily">—</span>/mo</div></div>
+      </div>
+    </div>
+
+    <!-- ══ CHARTS ══ -->
+    <div class="card visual-compare-card">
+      <div class="section-heading">📊 Visual Comparison</div>
+      <div id="chartNote" class="form-msg note">Charts could not be loaded (internet connection needed). All figures above and below are still correct.</div>
+      <div class="chart-tabs">
+        <button type="button" class="chart-tab active" onclick="switchChart(event,'monthly')">Monthly Pension</button>
+        <button type="button" class="chart-tab" onclick="switchChart(event,'lumpsum')">Lump Sum &amp; Corpus</button>
+        <button type="button" class="chart-tab" onclick="switchChart(event,'paygrowth')">Pay Growth</button>
+        <button type="button" class="chart-tab" onclick="switchChart(event,'cumulative')">Cumulative (20 yrs)</button>
+        <button type="button" class="chart-tab" onclick="switchChart(event,'pvcompare')">Nominal vs Real Value</button>
+      </div>
+      <div class="chart-panel active" id="panel-monthly">
+        <div class="chart-wrap"><canvas id="chartMonthly"></canvas></div>
+      </div>
+      <div class="chart-panel" id="panel-lumpsum">
+        <div class="chart-wrap"><canvas id="chartLumpsum"></canvas></div>
+      </div>
+      <div class="chart-panel" id="panel-paygrowth">
+        <div class="chart-wrap"><canvas id="chartPaygrowth"></canvas></div>
+      </div>
+      <div class="chart-panel" id="panel-cumulative">
+        <div class="chart-wrap"><canvas id="chartCumulative"></canvas></div>
+        <p style="font-size:12px;color:var(--muted);margin-top:10px;text-align:center;">NPS annuity &amp; FD interest stay fixed (with FD principal intact); UPS &amp; RNPS pensions grow annually with DA hikes.</p>
+      </div>
+      <div class="chart-panel" id="panel-pvcompare">
+        <div class="chart-wrap"><canvas id="chartPvcompare"></canvas></div>
+        <p style="font-size:12px;color:var(--muted);margin-top:10px;text-align:center;">Nominal = future rupee amount · Real (PV) = equivalent purchasing power in today's rupees · Inflation-discounted using your entered rate.</p>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="card timeline-card">
+      <div class="section-heading">Career &amp; Pay Timeline</div>
+      <div class="timeline" id="careerTimeline"></div>
+    </div>
+
+    <!-- Pay Table -->
+    <div class="card">
+      <div class="section-heading">Pay Progression Details</div>
+      <div class="table-hint">← Swipe horizontally to see all columns →</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Year</th><th>Event</th><th>Designation</th><th>Basic Pay (₹)</th><th>DA %</th><th>Gross Pay (₹)</th></tr></thead>
+          <tbody id="payTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="disclaimer">⚠️ <strong>Disclaimer:</strong> Projections are based on assumptions about future pay commissions, DA rates, and NPS returns. Actual benefits may vary. Future CPC fitment factors are estimated, not officially announced. CAS promotions are applied after completing specified years from joining, per UGC CAS norms. NPS corpus is market-linked. UPS availability depends on institution adoption. Consult your institution's finance cell and a certified financial advisor for official figures.</div>
+
+    <div class="action-row">
+      <button type="button" class="btn-pdf" id="pdfBtnBottom" onclick="saveAsPDF()">📄 Save Result as PDF</button>
+      <button type="button" class="btn-primary-soft" onclick="window.print()">🖨️ Print</button>
+      <button type="button" class="btn-secondary" onclick="resetForm()">← Recalculate</button>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- ══════════════════════ FOOTER ══════════════════════ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-badge">
+      <span class="cap">🎓</span>
+      <div>
+        <div class="footer-name">Dr. Swapnil Mishra</div>
+        <div class="footer-inst">GTPC</div>
+      </div>
+    </div>
+    <div class="footer-divider"></div>
+    <div class="footer-copy">Higher Education Pension Calculator · UGC Pay Commission Reference Tool · 2026</div>
+  </div>
+</footer>
+
+<script>
+const UGC_PAY = { asst: 57700, lvl11: 68900, lvl12: 79800, assoc: 131400, prof: 144200 };
+const CPC6_PAY = { asst: 21600, lvl11: 22600, lvl12: 23600, assoc: 46400, prof: 47400 };
+const FITMENT_6TO7 = 2.57; // Official 7th CPC / UGC uniform pay-fixation fitment factor
+const INCR = 0.03;
+
+// ═════════ THEME (Dark / Light / System) ═════════
+let THEME_PREF = 'system';
+const sysDarkMQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+function resolveTheme(pref) {
+  if (pref === 'light' || pref === 'dark') return pref;
+  return (sysDarkMQ && sysDarkMQ.matches) ? 'dark' : 'light';
+}
+
+function applyTheme(pref, redrawCharts = true) {
+  const actual = resolveTheme(pref);
+  document.documentElement.setAttribute('data-theme', actual);
+  const meta = document.getElementById('metaThemeColor');
+  if (meta) meta.setAttribute('content', actual === 'light' ? '#f4f6f9' : '#0d0f14');
+  const bL = document.getElementById('themeLight');
+  const bD = document.getElementById('themeDark');
+  const bS = document.getElementById('themeSys');
+  if (bL) bL.classList.toggle('on', pref === 'light');
+  if (bD) bD.classList.toggle('on', pref === 'dark');
+  if (bS) bS.classList.toggle('on', pref === 'system');
+  if (redrawCharts && document.getElementById('results').style.display === 'block') {
+    calculate(true);
+  }
+}
+
+function setTheme(pref) {
+  THEME_PREF = pref;
+  try { localStorage.setItem('pensionTheme', pref); } catch (e) {}
+  applyTheme(pref, true);
+}
+
+if (sysDarkMQ && sysDarkMQ.addEventListener) {
+  sysDarkMQ.addEventListener('change', () => {
+    if (THEME_PREF === 'system') applyTheme('system', true);
+  });
+}
+
+// Parse YYYY-MM-DD as local midnight (prevents UTC timezone off-by-one shifts)
+function parseLocalDate(str) {
+  if (!str) return null;
+  const p = str.split('-').map(Number);
+  if (p.length !== 3 || p.some(isNaN)) return null;
+  return new Date(p[0], p[1] - 1, p[2]);
+}
+
+function cpcOn(n) {
+  const master = document.getElementById('cpcMaster');
+  const one    = document.getElementById('cpc' + n + 'on');
+  return (!master || master.value === 'yes') && (!one || one.value === 'yes');
+}
+
+function syncCpcToggles() {
+  const masterOn = document.getElementById('cpcMaster').value === 'yes';
+  [8, 9, 10].forEach(n => {
+    const sel = document.getElementById('cpc' + n + 'on');
+    sel.disabled = !masterOn;
+    const on = cpcOn(n);
+    ['cpc' + n + 'year', 'cpc' + n + 'factor'].forEach(id => {
+      const el = document.getElementById(id);
+      el.disabled = !on;
+      el.closest('.field').style.opacity = on ? '1' : '.45';
+    });
+    sel.closest('.field').style.opacity = masterOn ? '1' : '.45';
+  });
+  computeDerived();
+}
+
+function onReady(fn) {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+  else fn();
+}
+
+function showMsg(id, text) {
+  const el = document.getElementById(id);
+  el.textContent = text || '';
+  el.style.display = text ? 'block' : 'none';
+}
+
+function getRetAge() {
+  const el = document.getElementById('retAge');
+  return el ? (parseInt(el.value, 10) || 60) : 60;
+}
+
+function retirementFromDob(dobD, retAge) {
+  const age = retAge || getRetAge();
+  const y = dobD.getFullYear() + age, m = dobD.getMonth();
+  return dobD.getDate() === 1 ? new Date(y, m, 0) : new Date(y, m + 1, 0);
+}
+
+function checkDates() {
+  const j = document.getElementById('joiningDate').value, d = document.getElementById('dob').value;
+  let err = '', note = '';
+  if (j && d) {
+    const jd = parseLocalDate(j), rd = retirementFromDob(parseLocalDate(d));
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (rd <= jd) err = L('The joining date is on or after your retirement date — please check both dates.', 'रुजू होण्याची तारीख सेवानिवृत्तीच्या तारखेनंतरची किंवा तिच्याच दिवशीची आहे — कृपया दोन्ही तारखा तपासा.');
+    else if (rd < today) note = L('Your retirement date has already passed — the results show the benefits as at retirement.', 'तुमची सेवानिवृत्तीची तारीख होऊन गेली आहे — निकाल सेवानिवृत्तीच्या वेळचे लाभ दाखवतात.');
+  }
+  showMsg('formMsgErr', err); showMsg('formMsgNote', note);
+  return err;
+}
+
+function toggleAdvanced() {
+  const box = document.getElementById('advancedSettings');
+  const open = box.style.display === 'none';
+  box.style.display = open ? 'block' : 'none';
+  document.getElementById('advArrow').textContent = open ? '▾' : '▸';
+  document.getElementById('advToggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+function resetDaAuto() {
+  const f = document.getElementById('daAtRetirement');
+  delete f.dataset.manuallyEdited;
+  f.value = '';
+  computeDerived();
+}
+
+let charts = {};
+
+// ═════════ SAVE RESULT AS PDF ═════════
+async function saveAsPDF() {
+  const resultsEl = document.getElementById('results');
+  if (!resultsEl || resultsEl.style.display === 'none') return;
+
+  // Fallback to native print if html2pdf is unavailable (e.g. offline)
+  if (typeof html2pdf === 'undefined') {
+    window.print();
+    return;
+  }
+
+  const btns = [document.getElementById('pdfBtnTop'), document.getElementById('pdfBtnBottom')].filter(Boolean);
+  const origLabels = btns.map(b => b.textContent);
+  btns.forEach(b => { b.disabled = true; b.textContent = L('⏳ Generating PDF...', '⏳ PDF तयार होत आहे...'); });
+
+  const prevTheme = document.documentElement.getAttribute('data-theme');
+  try {
+    // Switch temporarily to crisp Light theme so charts & text are ink-friendly on white paper
+    if (prevTheme !== 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+      await new Promise(r => setTimeout(r, 80));
+    }
+    resultsEl.classList.add('pdf-export-mode');
+
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    const rawName = (document.getElementById('empName')?.value || '').trim();
+    const safeName = rawName.replace(/[^a-zA-Z0-9\u0900-\u097F]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
+    const pdfFileName = safeName ? `Pension_Report_${safeName}_${dateStamp}.pdf` : `Pension_Report_${dateStamp}.pdf`;
+    const opt = {
+      margin:       [8, 8, 8, 8],
+      filename:     pdfFileName,
+      image:        { type: 'jpeg', quality: 0.95 },
+      html2canvas:  { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollY: 0 },
+      jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak:    { mode: ['css', 'legacy'] }
+    };
+
+    await html2pdf().set(opt).from(resultsEl).save();
+  } catch (err) {
+    // Graceful fallback to browser print dialog
+    window.print();
+  } finally {
+    resultsEl.classList.remove('pdf-export-mode');
+    if (prevTheme && prevTheme !== 'light') {
+      document.documentElement.setAttribute('data-theme', prevTheme);
+    }
+    btns.forEach((b, i) => { b.disabled = false; b.textContent = origLabels[i]; });
+  }
+}
+
+// ═════════ LANGUAGE (मराठी / English) ═════════
+let LANG = 'mr';
+const L   = (en, mr) => LANG === 'mr' ? mr : en;
+const LOC = () => LANG === 'mr' ? 'mr-IN-u-nu-latn' : 'en-IN';
+const MO  = () => L('/mo', '/महिना');
+const DESIG_MR = {
+  'Assistant Professor': 'सहायक प्राध्यापक',
+  'Asst. Prof. (Sr. Scale)': 'सहायक प्राध्यापक (वरिष्ठ श्रेणी)',
+  'Asst. Prof. (Sel. Grade)': 'सहायक प्राध्यापक (निवड श्रेणी)',
+  'Associate Professor': 'सहयोगी प्राध्यापक',
+  'Professor': 'प्राध्यापक'
+};
+const dz = d => LANG === 'mr' ? (DESIG_MR[d] || d) : d;
+
+function evl(lb) {
+  if (LANG !== 'mr') return lb;
+  const mapPart = (part) => {
+    const m = {
+      'Retirement': 'सेवानिवृत्ती',
+      'Joining': 'सेवेत रुजू',
+      'Service Year': 'सेवा वर्ष',
+      'Promoted: Asst. Prof. (Sr. Scale)': 'पदोन्नती: वरिष्ठ श्रेणी (स्तर 11)',
+      'Promoted: Asst. Prof. (Sel. Grade)': 'पदोन्नती: निवड श्रेणी (स्तर 12)',
+      'Promoted: Associate Professor': 'पदोन्नती: सहयोगी प्राध्यापक',
+      'Promoted: Professor': 'पदोन्नती: प्राध्यापक',
+      '7th Pay Commission — Fitment 2.57×': '7 वा वेतन आयोग — फिटमेंट 2.57×'
+    };
+    if (m[part]) return m[part];
+    const r = part.match(/^(\d+)th Pay Commission$/);
+    return r ? r[1] + ' वा वेतन आयोग' : part;
+  };
+  return lb.split(' · ').map(mapPart).join(' · ');
+}
+
+const MR_DICT = {
+  "Light": "लाइट",
+  "Dark": "डार्क",
+  "System": "सिस्टम",
+  "Higher Education Pension Calculator": "उच्च शिक्षण पेन्शन कॅल्क्युलेटर",
+  "UGC 7th Pay Commission · NPS vs UPS vs RNPS": "UGC 7 वा वेतन आयोग · NPS विरुद्ध UPS विरुद्ध RNPS",
+  "Higher Education": "उच्च शिक्षण",
+  "Pension Calculator": "पेन्शन कॅल्क्युलेटर",
+  "Comprehensive retirement planning for university lecturers, assistant professors, associate professors & professors under UGC pay scales.": "UGC वेतनश्रेणीतील सहायक प्राध्यापक, सहयोगी प्राध्यापक आणि प्राध्यापकांसाठी सर्वसमावेशक सेवानिवृत्ती नियोजन.",
+  "Personal & Service Details": "वैयक्तिक व सेवेचा तपशील",
+  "Enter employee name, joining date, date of birth and present NPS corpus. Everything else uses default assumptions — open Advance Configuration to change them.": "कर्मचाऱ्याचे नाव, रुजू होण्याची तारीख, जन्मतारीख आणि सध्याचा NPS कॉर्पस भरा. बाकी सर्व गोष्टी डीफॉल्ट गृहीतकांवर आधारित आहेत; बदलण्यासाठी 'प्रगत सेटिंग्ज' उघडा.",
+  "Employee Name (Optional)": "कर्मचाऱ्याचे नाव (ऐच्छिक)",
+  "e.g. Dr. Rajesh Sharma": "उदा. डॉ. राजेश शर्मा",
+  "Displayed on your report, PDF & printout": "तुमच्या अहवाल, PDF व प्रिंटवर दाखवले जाईल",
+  "Date of Joining Service": "सेवेत रुजू होण्याची तारीख",
+  "Date of Birth": "जन्मतारीख",
+  "Retirement Age (Years)": "सेवानिवृत्तीचे वय (वर्षे)",
+  "60 years (Maharashtra Govt / Aided Colleges)": "60 वर्षे (महाराष्ट्र शासन / अनुदानित महाविद्यालये)",
+  "62 years (State Universities)": "62 वर्षे (राज्य विद्यापीठे)",
+  "65 years (UGC / Central Institutions)": "65 वर्षे (UGC / केंद्रीय संस्था)",
+  "Select applicable superannuation age for your institution": "तुमच्या संस्थेसाठी लागू असलेले सेवानिवृत्तीचे वय निवडा",
+  "Retirement Date": "सेवानिवृत्तीची तारीख",
+  "Auto-computed": "आपोआप मोजले जाते",
+  "Last day of the month of turning retirement age (born on the 1st: previous month-end)": "सेवानिवृत्तीचे वय पूर्ण होणाऱ्या महिन्याच्या शेवटच्या दिवशी (1 तारखेला जन्म असल्यास मागील महिन्याच्या शेवटी)",
+  "Total Service (Years)": "एकूण सेवा (वर्षे)",
+  "Advance Configuration": "प्रगत सेटिंग्ज (Advance Configuration)",
+  "Pay Scale Configuration": "वेतनश्रेणी सेटिंग्ज",
+  "If joined before January 1, 2016, 6th CPC grade pay is used first; 7th CPC (fitment 2.57×) is applied automatically from January 2016. All CAS promotion years are counted from date of joining (enter 0 to skip a stage).": "1 जानेवारी 2016 पूर्वी रुजू झाले असल्यास आधी 6 व्या वेतन आयोगातील ग्रेड पे वापरला जातो; जानेवारी 2016 पासून 7 वा वेतन आयोग (फिटमेंट 2.57×) आपोआप लागू होतो. सर्व CAS पदोन्नतींची वर्षे रुजू होण्याच्या तारखेपासून मोजली जातात (एखादा टप्पा वगळण्यासाठी 0 टाका).",
+  "Starting Basic Pay (₹)": "सुरुवातीचे मूळ वेतन (₹)",
+  "Sr. Scale – Level 11 After (Years)": "वरिष्ठ श्रेणी – स्तर 11 (वर्षे)",
+  "UGC CAS Stage 2 (₹68,900) · 4 yrs w/ Ph.D., 6 yrs w/o · 0 to skip": "UGC CAS टप्पा 2 (₹68,900) · Ph.D. सह 4 वर्षे, विना 6 वर्षे · वगळण्यासाठी 0",
+  "Sel. Grade – Level 12 After (Years)": "निवड श्रेणी – स्तर 12 (वर्षे)",
+  "UGC CAS Stage 3 (₹79,800) · Typical 9–11 yrs · 0 to skip": "UGC CAS टप्पा 3 (₹79,800) · सामान्यतः 9–11 वर्षे · वगळण्यासाठी 0",
+  "Assoc. Prof. After (Years from Joining)": "सहयोगी प्राध्यापक पदोन्नती (रुजू झाल्यापासून वर्षे)",
+  "Level 13A (₹1,31,400) · Default 12 yrs · 0 to skip": "स्तर 13A (₹1,31,400) · डीफॉल्ट 12 वर्षे · वगळण्यासाठी 0",
+  "Professor After (Years from Joining)": "प्राध्यापक पदोन्नती (रुजू झाल्यापासून वर्षे)",
+  "Level 14 (₹1,44,200) · Default 15 yrs · 0 to skip": "स्तर 14 (₹1,44,200) · डीफॉल्ट 15 वर्षे · वगळण्यासाठी 0",
+  "Current Basic Pay (₹) – optional": "सध्याचे मूळ वेतन (₹) – ऐच्छिक",
+  "As per latest 7th CPC pay slip": "ताज्या 7 व्या आयोगाच्या वेतनचिठ्ठीनुसार",
+  "If filled, future pay is projected from this 7th CPC basic (8th CPC fitment applies on top if enabled)": "भरल्यास पुढील वेतन या 7 व्या आयोगाच्या मूळ वेतनावरून मोजले जाते (8 वा आयोग चालू असल्यास त्यावर फिटमेंट लागू होते)",
+  "Annual Increment Date": "वार्षिक वेतनवाढीची तारीख",
+  "1 July": "1 जुलै",
+  "1 January": "1 जानेवारी",
+  "An increment falling after your retirement date is not counted": "सेवानिवृत्तीनंतर येणारी वेतनवाढ मोजली जात नाही",
+  "6th CPC (Pre January 2016) — Grade Pay + Basic": "6 वा वेतन आयोग (जानेवारी 2016 पूर्वी) — ग्रेड पे + मूळ वेतन",
+  "Asst. Prof. (Stage 1)": "सहायक प्राध्यापक (टप्पा 1)",
+  "Sr. Scale (Stage 2)": "वरिष्ठ श्रेणी (टप्पा 2)",
+  "Sel. Grade (Stage 3)": "निवड श्रेणी (टप्पा 3)",
+  "Assoc. Professor": "सहयोगी प्राध्यापक",
+  "Professor": "प्राध्यापक",
+  "₹15,600 + GP ₹6,000": "₹15,600 + ग्रेड पे ₹6,000",
+  "PB-3 · Basic ₹21,600": "PB-3 · मूळ वेतन ₹21,600",
+  "₹15,600 + GP ₹7,000": "₹15,600 + ग्रेड पे ₹7,000",
+  "PB-3 · Basic ₹22,600": "PB-3 · मूळ वेतन ₹22,600",
+  "₹15,600 + GP ₹8,000": "₹15,600 + ग्रेड पे ₹8,000",
+  "PB-3 · Basic ₹23,600": "PB-3 · मूळ वेतन ₹23,600",
+  "₹37,400 + GP ₹9,000": "₹37,400 + ग्रेड पे ₹9,000",
+  "PB-4 · Basic ₹46,400": "PB-4 · मूळ वेतन ₹46,400",
+  "₹37,400 + GP ₹10,000": "₹37,400 + ग्रेड पे ₹10,000",
+  "PB-4 · Basic ₹47,400": "PB-4 · मूळ वेतन ₹47,400",
+  "7th CPC (From January 1, 2016) — UGC Pay Matrix (Fitment 2.57×)": "7 वा वेतन आयोग (1 जानेवारी 2016 पासून) — UGC वेतन मॅट्रिक्स (फिटमेंट 2.57×)",
+  "Level 10": "स्तर 10",
+  "Level 11": "स्तर 11",
+  "Level 12": "स्तर 12",
+  "Level 13A": "स्तर 13A",
+  "Level 14": "स्तर 14",
+  "Future Pay Commission Multipliers": "भविष्यातील वेतन आयोग गुणक",
+  "Estimated fitment factors for future pay commissions (8th CPC notional date 2026, 9th from 2036, 10th from 2046). 8th CPC is not yet officially notified (7th CPC DA is 63% as of Jul 2026). A commission dated after your retirement is ignored.": "भविष्यातील वेतन आयोगांसाठी अंदाजित फिटमेंट फॅक्टर (8 वा आयोग अंदाजित 2026, 9 वा 2036, 10 वा 2046). 8 वा आयोग अद्याप अधिकृतपणे अधिसूचित झालेला नाही (जुलै 2026 मध्ये 7 व्या आयोगाचा DA 63% आहे). तुमच्या सेवानिवृत्तीनंतरचे वर्ष असलेला आयोग गृहीत धरला जात नाही.",
+  "Consider Future Pay Commissions?": "भविष्यातील वेतन आयोग गणनेत धरायचे का?",
+  "Yes – apply the commissions selected below": "होय – खाली निवडलेले आयोग लागू करा",
+  "No – ignore all future commissions": "नाही – सर्व भविष्यातील आयोग वगळा",
+  "If No, basic stays on the 7th CPC scale and DA keeps growing without any reset": "नाही निवडल्यास मूळ वेतन 7 व्या आयोगाच्या श्रेणीतच राहते आणि DA शून्य न होता वाढत राहतो",
+  "Include 8th CPC?": "8 वा आयोग धरायचा का?",
+  "Notional date 1 Jan 2026 (report due 2027)": "अपेक्षित तारीख 1 जानेवारी 2026 (अहवाल 2027 मध्ये)",
+  "8th CPC Year": "8 व्या आयोगाचे वर्ष",
+  "8th CPC Fitment Factor": "8 व्या आयोगाचा फिटमेंट फॅक्टर",
+  "Expected ~1.92×": "अपेक्षित ~1.92×",
+  "Include 9th CPC?": "9 वा आयोग धरायचा का?",
+  "9th CPC Year": "9 व्या आयोगाचे वर्ष",
+  "9th CPC Fitment Factor": "9 व्या आयोगाचा फिटमेंट फॅक्टर",
+  "Include 10th CPC?": "10 वा आयोग धरायचा का?",
+  "10th CPC Year": "10 व्या आयोगाचे वर्ष",
+  "10th CPC Fitment Factor": "10 व्या आयोगाचा फिटमेंट फॅक्टर",
+  "Yes": "होय",
+  "No": "नाही",
+  "NPS Configuration": "NPS सेटिंग्ज",
+  "Employer contribution was": "नियोक्ता (शासन) अंशदान मार्च 2019 पर्यंत",
+  "until March 2019, then raised to": "होते, नंतर 1 एप्रिल 2019 पासून",
+  "from April 1, 2019. The calculator applies the correct rate automatically month by month.": "करण्यात आले. कॅल्क्युलेटर महिन्यानुसार योग्य दर आपोआप लागू करतो.",
+  "Present NPS Corpus (₹)": "सध्याचा NPS कॉर्पस (₹)",
+  "Current accumulated corpus": "आतापर्यंत जमा झालेला कॉर्पस",
+  "Expected NPS Return (% p.a.)": "अपेक्षित NPS परतावा (% वार्षिक)",
+  "Historical avg ~9–10%": "ऐतिहासिक सरासरी ~9–10%",
+  "Employee Contribution (%)": "कर्मचारी अंशदान (%)",
+  "10% of Basic + DA (fixed)": "मूळ वेतन + DA च्या 10% (निश्चित)",
+  "Employer % (pre Apr 2019)": "नियोक्ता % (एप्रिल 2019 पूर्वी)",
+  "Was 10% before April 1, 2019": "1 एप्रिल 2019 पूर्वी 10% होते",
+  "Employer % (from Apr 2019)": "नियोक्ता % (एप्रिल 2019 पासून)",
+  "Raised to 14% from April 1, 2019": "1 एप्रिल 2019 पासून 14% करण्यात आले",
+  "Annuity Rate (% p.a.)": "ॲन्युइटी दर (% वार्षिक)",
+  "Corpus → pension conversion": "कॉर्पस → पेन्शन रूपांतर",
+  "Annuity Purchase %": "ॲन्युइटी खरेदी %",
+  "Min 40% must be annuitised": "किमान 40% रकमेची ॲन्युइटी घेणे बंधनकारक",
+  "Invest Lump Sum in FD?": "एकरकमी रक्कम FD मध्ये गुंतवायची का?",
+  "Yes – add FD interest to pension": "होय – FD व्याज पेन्शनमध्ये जोडा",
+  "No – ignore lump sum income": "नाही – एकरकमी रकमेचे उत्पन्न वगळा",
+  "Lump sum (100% − annuity %) placed in Fixed Deposit": "एकरकमी रक्कम (100% − ॲन्युइटी %) मुदत ठेवीत (FD) गुंतवली जाते",
+  "FD Interest Rate (% p.a.)": "FD व्याजदर (% वार्षिक)",
+  "Monthly interest is added to NPS pension (principal stays intact)": "मासिक व्याज NPS पेन्शनमध्ये जोडले जाते (मुद्दल कायम राहते)",
+  "UPS Option & Contribution Rates": "UPS पर्याय व अंशदान दर",
+  "If you opt for UPS, the government contribution changes from the opt-in month. Enter the month you opt for UPS; before that date NPS rates apply.": "UPS निवडल्यास शासनाचे अंशदान निवडीच्या महिन्यापासून बदलते. UPS कोणत्या महिन्यापासून निवडता ते भरा; त्या तारखेपूर्वी NPS चे दर लागू राहतात.",
+  "UPS Opt-in Date": "UPS निवडण्याची तारीख",
+  "UPS contribution rates apply from this month. Default 1 January 2027.": "UPS चे अंशदान दर या महिन्यापासून लागू. डीफॉल्ट 1 जानेवारी 2027.",
+  "UPS Govt Contribution – Your Account (%)": "UPS शासन अंशदान – तुमच्या खात्यात (%)",
+  "Credited to your individual corpus (matches your 10%)": "तुमच्या वैयक्तिक कॉर्पसमध्ये जमा (तुमच्या 10% इतके)",
+  "UPS Govt Contribution – Common Pool (%)": "UPS शासन अंशदान – सामायिक पूल (%)",
+  "Paid to the pool corpus – not credited to you": "पूल कॉर्पसमध्ये जमा – तुमच्या खात्यात नाही",
+  "UPS Corpus Withdrawal at Retirement (%)": "सेवानिवृत्तीवेळी UPS कॉर्पस काढण्याची टक्केवारी (%)",
+  "Optional 0–60% withdrawal of individual corpus; assured UPS pension reduces proportionately by the same %": "वैयक्तिक कॉर्पसमधून ऐच्छिक 0–60% रक्कम काढता येते; निश्चित UPS पेन्शन तितक्याच % ने प्रमाणशीर कमी होते",
+  "Particulars": "तपशील",
+  "UPS (Central)": "UPS (केंद्र)",
+  "Maharashtra RNPS / NPS": "महाराष्ट्र RNPS / NPS",
+  "Employee contribution": "कर्मचारी अंशदान",
+  "Government contribution": "शासन अंशदान",
+  "Total contribution": "एकूण अंशदान",
+  "Govt contribution to individual pension account": "वैयक्तिक पेन्शन खात्यात शासन अंशदान",
+  "Additional govt contribution to common pool": "सामायिक पूलमध्ये अतिरिक्त शासन अंशदान",
+  "Dearness Allowance & Assumptions": "महागाई भत्ता (DA) व गृहीतके",
+  "DA growth rate used between pay commissions for gross pay & pension calculations.": "एकूण वेतन व पेन्शन गणनेसाठी वेतन आयोगांदरम्यान वापरलेला DA वाढीचा दर.",
+  "DA Growth Rate (% per year)": "DA वाढीचा दर (% प्रतिवर्ष)",
+  "DA resets to 0 after each Pay Commission, then grows at this rate": "प्रत्येक वेतन आयोगानंतर DA शून्य होतो, नंतर या दराने वाढतो",
+  "DA at Retirement (%)": "सेवानिवृत्तीच्या वेळी DA (%)",
+  "EDITABLE": "बदलता येते",
+  "↺ Reset to auto": "↺ आपोआप मूल्यावर परत",
+  "Auto-computed — override if needed": "आपोआप मोजले जाते — हवे असल्यास बदला",
+  "Auto-filled from the last pay-commission reset + growth. Type any value to override it; clear the box or tap Reset to go back to auto.": "शेवटच्या वेतन आयोगानंतरच्या शून्यीकरण + वाढीवरून आपोआप भरले जाते. कोणतीही किंमत टाकून बदला; पुन्हा आपोआप हवे असल्यास रकाना रिकामा करा किंवा 'आपोआप मूल्यावर परत' दाबा.",
+  "Gratuity Ceiling (₹)": "उपदान कमाल मर्यादा (₹)",
+  "Central govt: ₹25 lakh (from 1 Jan 2024). State / aided colleges: enter the ceiling in your rules.": "केंद्र शासन: ₹25 लाख (1 जानेवारी 2024 पासून). राज्य / अनुदानित महाविद्यालये: तुमच्या नियमांतील मर्यादा भरा.",
+  "Inflation Rate for PV (% p.a.)": "वर्तमान मूल्यासाठी महागाई दर (% वार्षिक)",
+  "Used to discount future values to today's money": "भविष्यातील रकमा आजच्या मूल्यात आणण्यासाठी वापरला जातो",
+  "⚡ Calculate Pension Benefits": "⚡ पेन्शन लाभ मोजा",
+  "Pension Analysis Report": "पेन्शन विश्लेषण अहवाल",
+  "Based on UGC Pay Commission & projected career trajectory": "UGC वेतन आयोग व अपेक्षित सेवा-प्रवासावर आधारित",
+  "💡 Present Value Decoder — What Future Money Means in Today's Rupees": "💡 वर्तमान मूल्य (Present Value) — भविष्यातील रक्कम आजच्या रुपयांत किती?",
+  "National Pension System": "राष्ट्रीय पेन्शन प्रणाली (NPS)",
+  "NPS Benefit": "NPS लाभ",
+  "Projected Total Corpus": "अंदाजित एकूण कॉर्पस",
+  "At retirement": "सेवानिवृत्तीच्या वेळी",
+  "PV Today →": "आजचे मूल्य →",
+  "Lump Sum (60% withdrawal)": "एकरकमी रक्कम (60% काढता येणारी)",
+  "Tax-free on retirement withdrawal": "सेवानिवृत्तीवेळी काढताना करमुक्त",
+  "Monthly Pension (Annuity + FD Interest)": "मासिक पेन्शन (ॲन्युइटी + FD व्याज)",
+  "/mo": "/महिना",
+  "Gratuity": "उपदान (ग्रॅच्युइटी)",
+  "¼ × (Basic+DA) × completed half-years (capped)": "¼ × (मूळ वेतन+DA) × पूर्ण सहामाही (कमाल मर्यादेसह)",
+  "Unified Pension Scheme": "एकीकृत पेन्शन योजना (UPS)",
+  "UPS Benefit": "UPS लाभ",
+  "Monthly Pension": "मासिक पेन्शन",
+  "50% of last 12-month avg basic": "शेवटच्या 12 महिन्यांच्या सरासरी मूळ वेतनाच्या 50%",
+  "Pension incl. Dearness Relief (at retirement)": "महागाई सवलतीसह पेन्शन (सेवानिवृत्तीच्या वेळी)",
+  "Pension + DR @ estimated DA %": "पेन्शन + महागाई सवलत (अंदाजित DA % प्रमाणे)",
+  "Family Pension": "कुटुंब निवृत्तीवेतन",
+  "60% of pension drawn at time of death + dearness relief": "मृत्यूच्या वेळी मिळत असलेल्या पेन्शनच्या 60% + महागाई सवलत",
+  "Lump Sum at Retirement": "सेवानिवृत्तीच्या वेळी एकरकमी रक्कम",
+  "1/10 of (Basic+DA) per 6m block": "प्रत्येक 6 महिन्यांसाठी (मूळ वेतन+DA) चा 1/10",
+  "DA-linked Inflation Protection": "DA शी जोडलेले महागाई संरक्षण",
+  "✓ Yes": "✓ होय",
+  "Pension rises with DA revisions": "DA सुधारणांबरोबर पेन्शन वाढते",
+  "Maharashtra Govt · Revised NPS": "महाराष्ट्र शासन · सुधारित NPS",
+  "RNPS Benefit": "RNPS लाभ",
+  "Assured Monthly Pension": "निश्चित मासिक पेन्शन",
+  "NPS Corpus Treatment": "NPS कॉर्पसची विभागणी",
+  "60% deposited with Govt · 40% annuity (adjusted against pension) · no NPS lump sum": "60% शासनाकडे जमा · 40% ॲन्युइटी (पेन्शनमधून समायोजित) · NPS ची एकरकमी रक्कम नाही",
+  "Retirement gratuity applies under RNPS": "RNPS अंतर्गत सेवानिवृत्ती उपदान लागू",
+  "60% of admissible pension + dearness relief": "देय पेन्शनच्या 60% + महागाई सवलत",
+  "📊 Visual Comparison": "📊 आलेखाद्वारे तुलना",
+  "Charts could not be loaded (internet connection needed). All figures above and below are still correct.": "आलेख लोड होऊ शकले नाहीत (इंटरनेट आवश्यक). वर व खाली दिलेले सर्व आकडे बरोबर आहेत.",
+  "Lump Sum & Corpus": "एकरकमी रक्कम व कॉर्पस",
+  "Pay Growth": "वेतन वाढ",
+  "Cumulative (20 yrs)": "एकत्रित (20 वर्षे)",
+  "Nominal vs Real Value": "नाममात्र विरुद्ध वास्तविक मूल्य",
+  "NPS annuity & FD interest stay fixed (with FD principal intact); UPS & RNPS pensions grow annually with DA hikes.": "NPS ॲन्युइटी व FD व्याज स्थिर राहते (FD मुद्दल कायम राहते); UPS आणि RNPS पेन्शन DA वाढीबरोबर दरवर्षी वाढतात.",
+  "Nominal = future rupee amount · Real (PV) = equivalent purchasing power in today's rupees · Inflation-discounted using your entered rate.": "नाममात्र = भविष्यातील रुपयांतील रक्कम · वास्तविक (PV) = आजच्या रुपयांतील क्रयशक्ती · तुम्ही दिलेल्या महागाई दराने कमी केलेले मूल्य.",
+  "Career & Pay Timeline": "सेवा व वेतन वेळरेषा",
+  "Pay Progression Details": "वेतन प्रगतीचा तपशील",
+  "← Swipe horizontally to see all columns →": "← सर्व रकाने पाहण्यासाठी बाजूला सरकवा →",
+  "Year": "वर्ष",
+  "Event": "घटना",
+  "Designation": "पदनाम",
+  "Basic Pay (₹)": "मूळ वेतन (₹)",
+  "Gross Pay (₹)": "एकूण वेतन (₹)",
+  "Disclaimer:": "अस्वीकरण:",
+  "Projections are based on assumptions about future pay commissions, DA rates, and NPS returns. Actual benefits may vary. Future CPC fitment factors are estimated, not officially announced. CAS promotions are applied after completing specified years from joining, per UGC CAS norms. NPS corpus is market-linked. UPS availability depends on institution adoption. Consult your institution's finance cell and a certified financial advisor for official figures.": "भविष्यातील वेतन आयोग, DA दर आणि NPS परतावा याबाबतच्या गृहीतकांवर हे अंदाज आधारित आहेत. प्रत्यक्ष लाभ वेगळे असू शकतात. भविष्यातील आयोगांचे फिटमेंट फॅक्टर अंदाजित आहेत, अधिकृतपणे जाहीर झालेले नाहीत. UGC CAS नियमांनुसार, रुजू झाल्यापासून ठरावीक वर्षे पूर्ण झाल्यावर पदोन्नती गृहीत धरली आहे. NPS कॉर्पस बाजाराशी निगडित आहे. UPS ची उपलब्धता संस्थेने ती स्वीकारण्यावर अवलंबून आहे. अधिकृत आकडेवारीसाठी तुमच्या संस्थेच्या वित्त विभागाचा व प्रमाणित आर्थिक सल्लागाराचा सल्ला घ्या.",
+  "← Recalculate": "← पुन्हा मोजा",
+  "📄 Save Result as PDF": "📄 PDF म्हणून जतन करा",
+  "🖨️ Print": "🖨️ प्रिंट करा",
+  "Higher Education Pension Calculator · UGC Pay Commission Reference Tool · 2026": "उच्च शिक्षण पेन्शन कॅल्क्युलेटर · UGC वेतन आयोग संदर्भ साधन · 2026"
+};
+
+const SKIP_SEL = '#careerTimeline,#payTable,#reportEmpName,#summaryChips,#winnerText,#winnerSub,#pvInsightText,#startingBasicHint,#upsPensionNote,#upsLumpsumNote,#rnpsPensionNote,#rnpsCorpusNote,#npsAnnuityNote,#npsLumpsumNote,.lang-toggle,script,style';
+
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.title = L('Higher Education Pension Calculator', 'उच्च शिक्षण पेन्शन कॅल्क्युलेटर');
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode: n => (n.parentElement && n.parentElement.closest(SKIP_SEL)) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+  });
+  const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(n => {
+    if (n._en === undefined) {
+      const t = n.nodeValue.trim();
+      if (!t || !(t in MR_DICT)) return;
+      n._en = n.nodeValue;
+    }
+    const t = n._en.trim();
+    n.nodeValue = LANG === 'mr' ? n._en.replace(t, () => MR_DICT[t]) : n._en;
+  });
+  document.querySelectorAll('[placeholder]').forEach(el => {
+    if (el._enPh === undefined) el._enPh = el.getAttribute('placeholder');
+    el.setAttribute('placeholder', LANG === 'mr' && MR_DICT[el._enPh] ? MR_DICT[el._enPh] : el._enPh);
+  });
+  document.getElementById('langMr').classList.toggle('on', LANG === 'mr');
+  document.getElementById('langEn').classList.toggle('on', LANG === 'en');
+}
+
+function setLang(l) {
+  LANG = l;
+  try { localStorage.setItem('pensionLang', l); } catch (e) {}
+  applyLang();
+  updateStartingPayHint(false);
+  computeDerived();
+  if (document.getElementById('results').style.display === 'block') calculate(true);
+}
+
+onReady(() => {
+  let savedTheme = 'system';
+  try { savedTheme = localStorage.getItem('pensionTheme') || 'system'; } catch (e) {}
+  THEME_PREF = savedTheme;
+  applyTheme(savedTheme, false);
+
+  let savedLang = 'mr';
+  try { savedLang = localStorage.getItem('pensionLang') || 'mr'; } catch (e) {}
+  setLang(savedLang);
+});
+
+function fmt(n) {
+  if (n >= 10000000) return '₹' + (n/10000000).toFixed(2) + L(' Cr',' कोटी');
+  if (n >= 100000)   return '₹' + (n/100000).toFixed(2) + L(' L',' लाख');
+  return '₹' + Math.round(n).toLocaleString('en-IN');
+}
+function fmtFull(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+
+function computeDerived() {
+  try { checkDates(); } catch (e) {}
+  const dob = document.getElementById('dob').value;
+  const joining = document.getElementById('joiningDate').value;
+  if (!dob) return;
+  const dobD = parseLocalDate(dob);
+  const retD = retirementFromDob(dobD);
+  document.getElementById('retirementDate').value = retD.toLocaleDateString(LOC(), {day:'2-digit', month:'long', year:'numeric'});
+  if (joining) {
+    const yrs = (retD - parseLocalDate(joining)) / (1000*60*60*24*365.25);
+    document.getElementById('totalService').value = Math.max(0, yrs).toFixed(1) + L(' years',' वर्षे');
+
+    const retYear  = retD.getFullYear();
+    const daG      = parseFloat(document.getElementById('daGrowth').value || 6);
+    const cpc8y    = parseInt(document.getElementById('cpc8year').value  || 2026, 10);
+    const cpc9y    = parseInt(document.getElementById('cpc9year').value  || 2036, 10);
+    const cpc10y   = parseInt(document.getElementById('cpc10year').value || 2046, 10);
+
+    const allCpcs  = [2016, ...(cpcOn(8) ? [cpc8y] : []), ...(cpcOn(9) ? [cpc9y] : []), ...(cpcOn(10) ? [cpc10y] : [])].filter(y => y <= retYear);
+    const lastReset = allCpcs.length > 0 ? Math.max(...allCpcs) : 2016;
+    const yearsFromReset = Math.max(0, retYear - lastReset);
+    const projDA = Math.round(yearsFromReset * daG);
+
+    const daField = document.getElementById('daAtRetirement');
+    if (!daField.dataset.manuallyEdited) {
+      daField.value = projDA;
+    }
+  }
+}
+
+function switchChart(e, id) {
+  document.querySelectorAll('.chart-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.chart-panel').forEach(p=>p.classList.remove('active'));
+  e.currentTarget.classList.add('active');
+  document.getElementById('panel-'+id).classList.add('active');
+}
+
+onReady(() => {
+  const daField = document.getElementById('daAtRetirement');
+  daField.addEventListener('input', () => {
+    if (daField.value === '') delete daField.dataset.manuallyEdited;
+    else daField.dataset.manuallyEdited = 'true';
+  });
+
+  syncCpcToggles();
+  ['cpc8year','cpc9year','cpc10year','cpc8factor','cpc9factor','cpc10factor'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', computeDerived);
+  });
+});
+
+function mkChart(id, type, data, opts) {
+  if (charts[id]) { charts[id].destroy(); }
+  charts[id] = new Chart(document.getElementById(id), { type, data, options: opts });
+}
+
+function getChartTheme() {
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  return isLight
+    ? { tick:'#4b5563', grid:'rgba(148,163,184,.25)', tipBg:'#ffffff', tipBorder:'#cbd5e1', tipTitle:'#111827', tipBody:'#4b5563', nps:'#1d6b8c', ups:'#a67c1e', rnps:'#7c3aed', green:'#15803d' }
+    : { tick:'#8b92ab', grid:'rgba(37,42,54,.65)',    tipBg:'#1a1e27', tipBorder:'#252a36', tipTitle:'#e8e6e0', tipBody:'#8b92ab', nps:'#7eb8d4', ups:'#c9a84c', rnps:'#c39bd3', green:'#6fcf97' };
+}
+
+const BASE_OPTS = (yLabel) => {
+  const ct = getChartTheme();
+  return {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { labels: { color:ct.tick, font:{family:"'DM Sans','Noto Sans Devanagari',sans-serif",size:11.5}, boxWidth:12, padding:14 } },
+      tooltip: {
+        backgroundColor:ct.tipBg, borderColor:ct.tipBorder, borderWidth:1,
+        titleColor:ct.tipTitle, bodyColor:ct.tipBody,
+        titleFont:{family:"'DM Mono','Noto Sans Devanagari',monospace",size:12}, bodyFont:{family:"'DM Sans','Noto Sans Devanagari',sans-serif",size:12},
+        callbacks:{ label: ctx => ' ' + ctx.dataset.label + ': ₹' + Math.round(ctx.parsed.y).toLocaleString('en-IN') }
+      }
+    },
+    scales: {
+      x: { grid:{color:ct.grid}, ticks:{color:ct.tick,font:{family:"'DM Mono','Noto Sans Devanagari',monospace",size:10.5}} },
+      y: {
+        grid:{color:ct.grid},
+        ticks:{ color:ct.tick, font:{family:"'DM Mono','Noto Sans Devanagari',monospace",size:10.5},
+          callback: v => v>=100000 ? '₹'+(v/100000).toFixed(0)+L('L',' लाख') : '₹'+v.toLocaleString('en-IN') },
+        title: yLabel ? {display:true, text:yLabel, color:ct.tick, font:{family:"'DM Sans','Noto Sans Devanagari',sans-serif",size:11.5}} : {display:false}
+      }
+    }
+  };
+};
+
+function updateStartingPayHint(resetValue = true) {
+  const joining = document.getElementById('joiningDate').value;
+  const hint = document.getElementById('startingBasicHint');
+  const joinD = parseLocalDate(joining);
+  const joinYear = joinD ? joinD.getFullYear() : null;
+  if (joinYear !== null && joinYear < 2016) {
+    hint.textContent = L('PB-3 + GP ₹6,000 – 6th CPC (Asst. Professor, pre-Jan 2016). Typical entry: ₹21,600',
+                         'PB-3 + ग्रेड पे ₹6,000 – 6 वा वेतन आयोग (सहायक प्राध्यापक, जानेवारी 2016 पूर्वी). सामान्य सुरुवात: ₹21,600');
+    if (resetValue) document.getElementById('startingBasic').value = 21600;
+  } else {
+    hint.textContent = L('Level 10 – 7th CPC (Asst. Professor, Jan 2016 onwards)',
+                         'स्तर 10 – 7 वा वेतन आयोग (सहायक प्राध्यापक, जानेवारी 2016 पासून)');
+    if (resetValue && joinYear !== null) document.getElementById('startingBasic').value = 57700;
+  }
+}
+
+onReady(()=>{
+  document.getElementById('upsOptDate').value = '2027-01-01';
+  document.getElementById('joiningDate').addEventListener('change', ()=>{
+    computeDerived();
+    updateStartingPayHint(true);
+  });
+  document.getElementById('daGrowth').addEventListener('input', computeDerived);
+});
+
+function calculate(noScroll) {
+  const jv = document.getElementById('joiningDate').value;
+  const dv = document.getElementById('dob').value;
+  if (!jv || !dv) { showMsg('formMsgErr', L('Please enter Joining Date and Date of Birth.','कृपया सेवेत रुजू होण्याची तारीख व जन्मतारीख भरा.')); return; }
+  if (checkDates()) return;
+
+  const joinD = parseLocalDate(jv);
+  const dobD  = parseLocalDate(dv);
+  const retAge = getRetAge();
+  const retD  = retirementFromDob(dobD, retAge);
+
+  const totalYrs = (retD - joinD) / (1000*60*60*24*365.25);
+  const joinYear = joinD.getFullYear();
+  const retYear  = retD.getFullYear();
+  const todayD   = new Date();
+  todayD.setHours(0, 0, 0, 0);
+  const todayY   = todayD.getFullYear();
+
+  const anchorBasic = parseFloat(document.getElementById('currentBasic').value) || 0;
+  const incMonth    = parseInt(document.getElementById('incMonth').value, 10) || 7;
+  const gratCap     = parseFloat(document.getElementById('gratuityCap').value) || 0;
+
+  const CPC7_YEAR = 2016; // 7th CPC effective January 1, 2016
+
+  const startBasic = parseFloat(document.getElementById('startingBasic').value) || 57700;
+  const lvl11Yrs   = parseFloat(document.getElementById('lvl11PromoYrs').value) || 0;
+  const lvl12Yrs   = parseFloat(document.getElementById('lvl12PromoYrs').value) || 0;
+  const assocYrs   = parseFloat(document.getElementById('assocPromoYrs').value) || 0;
+  const profYrs    = parseFloat(document.getElementById('profPromoYrs').value)  || 0;
+
+  const cpc8y  = parseInt(document.getElementById('cpc8year').value, 10);
+  const cpc8f  = parseFloat(document.getElementById('cpc8factor').value);
+  const cpc9y  = parseInt(document.getElementById('cpc9year').value, 10);
+  const cpc9f  = parseFloat(document.getElementById('cpc9factor').value);
+  const cpc10y = parseInt(document.getElementById('cpc10year').value, 10);
+  const cpc10f = parseFloat(document.getElementById('cpc10factor').value);
+  const daG    = parseFloat(document.getElementById('daGrowth').value) || 0;
+
+  const npsNow     = parseFloat(document.getElementById('npsCorpus').value) || 0;
+  const npsRet     = (parseFloat(document.getElementById('npsReturn').value) || 0) / 100;
+  const empPct     = (parseFloat(document.getElementById('npsEmpPct').value) || 0) / 100;
+  const empRold    = (parseFloat(document.getElementById('npsEmpRPctOld').value) || 0) / 100;
+  const empRnew    = (parseFloat(document.getElementById('npsEmpRPct').value) || 0) / 100;
+  const annRate    = (parseFloat(document.getElementById('annuityRate').value) || 0) / 100;
+  const annPct     = Math.min(1, Math.max(0.4, (parseFloat(document.getElementById('annuityPct').value) || 40) / 100));
+  const fdOn       = document.getElementById('fdInvest').value === 'yes';
+  const fdRate     = (parseFloat(document.getElementById('fdRate').value) || 0) / 100;
+  const inflation  = (parseFloat(document.getElementById('inflationRate').value) || 0) / 100;
+
+  // UPS option
+  const upsGovtInd     = (parseFloat(document.getElementById('upsGovtInd').value) || 0) / 100;
+  const upsGovtPool    = (parseFloat(document.getElementById('upsGovtPool').value) || 0) / 100;
+  const upsWithdrawPct = Math.min(0.6, Math.max(0, (parseFloat(document.getElementById('upsWithdrawPct').value) || 0) / 100));
+  const optVal         = document.getElementById('upsOptDate').value;
+  const optD           = parseLocalDate(optVal) || new Date(2027, 0, 1);
+  const optY           = optD.getFullYear(), optM = optD.getMonth();
+  const upsInService   = optD <= retD;
+
+  const futureCpcs = [
+    {n:8,  year:cpc8y,  factor:cpc8f,  name:'8th Pay Commission'},
+    {n:9,  year:cpc9y,  factor:cpc9f,  name:'9th Pay Commission'},
+    {n:10, year:cpc10y, factor:cpc10f, name:'10th Pay Commission'}
+  ].filter(c => cpcOn(c.n) && c.year >= joinYear && c.year <= retYear)
+   .sort((a,b) => a.year - b.year);
+
+  const manualRaw   = parseFloat(document.getElementById('daAtRetirement').value);
+  const manualRetDA = isNaN(manualRaw) ? null : manualRaw;
+
+  const allCpcResetYears = [CPC7_YEAR, ...futureCpcs.map(c => c.year)].sort((a,b)=>a-b);
+
+  function daForYear(y) {
+    if (y < CPC7_YEAR) {
+      const yearsTo2016 = CPC7_YEAR - y;
+      return Math.max(0, Math.round(125 - yearsTo2016 * 7));
+    }
+    let baseYear = CPC7_YEAR;
+    allCpcResetYears.forEach(ry => { if (ry <= y) baseYear = Math.max(baseYear, ry); });
+    const yearsFromReset = Math.max(0, y - baseYear);
+    return Math.round(yearsFromReset * daG);
+  }
+
+  const addYrs = (d, yrs) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setFullYear(x.getFullYear() + Math.floor(yrs)); return x; };
+  const lvl11Date = lvl11Yrs > 0 ? addYrs(joinD, lvl11Yrs) : null;
+  const lvl12Date = lvl12Yrs > 0 ? addYrs(joinD, lvl12Yrs) : null;
+  const assocDate = assocYrs > 0 ? addYrs(joinD, assocYrs) : null;
+  const profDate  = profYrs  > 0 ? addYrs(joinD, profYrs)  : null;
+
+  const willLvl11 = !!(lvl11Date && lvl11Date < retD && (!assocDate || lvl11Yrs < assocYrs) && (!profDate || lvl11Yrs < profYrs));
+  const willLvl12 = !!(lvl12Date && lvl12Date < retD && (!lvl11Date || lvl12Yrs > lvl11Yrs) && (!assocDate || lvl12Yrs < assocYrs) && (!profDate || lvl12Yrs < profYrs));
+  const willAssoc = !!(assocDate && assocDate < retD);
+  const willProf  = !!(profDate  && profDate  < retD && (!assocDate || profYrs > assocYrs));
+
+  const joinedUnder6th = joinYear < CPC7_YEAR;
+
+  // ── Month-by-month simulation ──
+  let curDesig = 'Assistant Professor';
+  let curBasic = startBasic;
+  let on7th    = !joinedUnder6th;
+  let futureCpcFactor = 1;
+  let dLvl11 = false, dLvl12 = false, dAssoc = false, dProf = false;
+  const usedCPCs = new Set();
+  let anchoredApplied = false;
+
+  const mRet = npsRet / 12;
+  let npsCorpusSim = 0;
+  let upsCorpusSim = 0;
+  let upsPoolSim   = 0;
+
+  const monthlyRecords = [];
+  const payHistory = [];
+  const yearEventsMap = {};
+
+  const startYM = joinD.getFullYear() * 12 + joinD.getMonth();
+  const endYM   = retD.getFullYear() * 12 + retD.getMonth();
+  const optYM   = optY * 12 + optM;
+  const nps14YM = 2019 * 12 + 3; // April 2019
+
+  for (let ym = startYM; ym <= endYM; ym++) {
+    const y = Math.floor(ym / 12);
+    const m = ym % 12;
+    const isJan = (m === 0);
+    const isFirstMonthOfYear = (ym === startYM || isJan);
+
+    if (!yearEventsMap[y]) yearEventsMap[y] = { labels: [], types: new Set(), cpcReset: false };
+
+    if (anchorBasic > 0 && !anchoredApplied && y === todayY && todayD <= retD && isFirstMonthOfYear) {
+      curBasic = anchorBasic;
+      anchoredApplied = true;
+    }
+
+    if (!on7th && y === CPC7_YEAR && isFirstMonthOfYear) {
+      on7th = true;
+      const desigEntry = curDesig === 'Professor' ? UGC_PAY.prof
+                       : curDesig === 'Associate Professor' ? UGC_PAY.assoc
+                       : curDesig === 'Asst. Prof. (Sel. Grade)' ? UGC_PAY.lvl12
+                       : curDesig === 'Asst. Prof. (Sr. Scale)' ? UGC_PAY.lvl11
+                       : UGC_PAY.asst;
+      curBasic = Math.max(curBasic * FITMENT_6TO7, desigEntry);
+      yearEventsMap[y].types.add('cpc');
+      yearEventsMap[y].cpcReset = true;
+      yearEventsMap[y].labels.push('7th Pay Commission — Fitment 2.57×');
+    }
+
+    if (isFirstMonthOfYear) {
+      futureCpcs.forEach(c => {
+        if (y === c.year && !usedCPCs.has(c.year)) {
+          usedCPCs.add(c.year);
+          futureCpcFactor *= c.factor;
+          curBasic *= c.factor;
+          yearEventsMap[y].types.add('cpc');
+          yearEventsMap[y].cpcReset = true;
+          yearEventsMap[y].labels.push(c.name);
+        }
+      });
+    }
+
+    const monthsElapsed = ym - startYM;
+    const promoCheck = (flag, will, yrs, desigName, cpc7Entry, cpc6Entry, label) => {
+      if (!flag && will && monthsElapsed >= Math.round(yrs * 12)) {
+        curDesig = desigName;
+        const entryPay = on7th ? (cpc7Entry * futureCpcFactor) : cpc6Entry;
+        curBasic = Math.max(curBasic * (1 + INCR), entryPay);
+        yearEventsMap[y].types.add('promo');
+        yearEventsMap[y].labels.push(label);
+        return true;
+      }
+      return flag;
+    };
+    dLvl11 = promoCheck(dLvl11, willLvl11, lvl11Yrs, 'Asst. Prof. (Sr. Scale)',  UGC_PAY.lvl11, CPC6_PAY.lvl11, 'Promoted: Asst. Prof. (Sr. Scale)');
+    dLvl12 = promoCheck(dLvl12, willLvl12, lvl12Yrs, 'Asst. Prof. (Sel. Grade)', UGC_PAY.lvl12, CPC6_PAY.lvl12, 'Promoted: Asst. Prof. (Sel. Grade)');
+    dAssoc = promoCheck(dAssoc, willAssoc, assocYrs, 'Associate Professor',      UGC_PAY.assoc, CPC6_PAY.assoc, 'Promoted: Associate Professor');
+    dProf  = promoCheck(dProf,  willProf,  profYrs,  'Professor',                UGC_PAY.prof,  CPC6_PAY.prof,  'Promoted: Professor');
+
+    const incM0 = incMonth - 1;
+    if (m === incM0 && monthsElapsed >= 6) {
+      const incDate = new Date(y, incM0, 1);
+      if (incDate <= retD) {
+        curBasic *= (1 + INCR);
+      }
+    }
+
+    const da = (y === retYear && manualRetDA !== null) ? manualRetDA : daForYear(y);
+    const emol = curBasic * (1 + da / 100);
+    const empR = ym >= nps14YM ? empRnew : empRold;
+
+    npsCorpusSim = npsCorpusSim * (1 + mRet) + emol * (empPct + empR);
+    const upsOn = upsInService && ym >= optYM;
+    upsCorpusSim = upsCorpusSim * (1 + mRet) + emol * (empPct + (upsOn ? upsGovtInd : empR));
+    if (upsOn) upsPoolSim += emol * upsGovtPool;
+
+    monthlyRecords.push({ y, m, basic: curBasic, da, emol, empR, desig: curDesig, on7th });
+
+    const isLastMonthOfYear = (m === 11 || ym === endYM);
+    if (isLastMonthOfYear) {
+      const ev = yearEventsMap[y];
+      let evType = 'normal';
+      if (ev.types.has('promo')) evType = 'promo';
+      else if (ev.types.has('cpc')) evType = 'cpc';
+      else if (y === joinYear) evType = 'join';
+
+      const notable = ev.labels.length > 0 || y === joinYear || y === retYear || y % 5 === 0;
+      if (notable) {
+        const lbl = ev.labels.length > 0
+          ? ev.labels.join(' · ')
+          : (y === retYear ? 'Retirement' : y === joinYear ? 'Joining' : 'Service Year');
+        payHistory.push({
+          year: y,
+          event: evType,
+          hasCpc: ev.cpcReset,
+          hasPromo: ev.types.has('promo'),
+          label: lbl,
+          designation: curDesig,
+          basic: Math.round(curBasic),
+          da,
+          gross: Math.round(emol),
+          empR: Math.round(empR * 100),
+          cpcEra: on7th ? '7th+' : '6th'
+        });
+      }
+    }
+  }
+
+  const lastRec = monthlyRecords[monthlyRecords.length - 1];
+  const retRow  = payHistory[payHistory.length - 1];
+  const retBasic = Math.round(lastRec.basic);
+  const retDA    = lastRec.da;
+
+  const last12 = monthlyRecords.slice(-12);
+  const upsAvgBasic = last12.reduce((s, r) => s + r.basic, 0) / last12.length;
+
+  const yToR = Math.max(0, (retD - todayD) / (1000*60*60*24*365.25));
+
+  let npsTotalCorpus = npsCorpusSim;
+  let upsIC          = upsCorpusSim;
+  let upsPoolPaid    = upsPoolSim;
+
+  if (npsNow > 0) {
+    if (todayD >= retD) {
+      npsTotalCorpus = npsNow;
+      upsIC          = npsNow;
+      upsPoolPaid    = 0;
+    } else {
+      let cN = npsNow, cU = npsNow, pool = 0;
+      const nextYM = todayD.getFullYear() * 12 + todayD.getMonth() + 1;
+      for (const rec of monthlyRecords) {
+        const recYM = rec.y * 12 + rec.m;
+        if (recYM < nextYM) continue;
+        cN = cN * (1 + mRet) + rec.emol * (empPct + rec.empR);
+        const upsOn = upsInService && recYM >= optYM;
+        cU = cU * (1 + mRet) + rec.emol * (empPct + (upsOn ? upsGovtInd : rec.empR));
+        if (upsOn) pool += rec.emol * upsGovtPool;
+      }
+      npsTotalCorpus = cN;
+      upsIC          = cU;
+      upsPoolPaid    = pool;
+    }
+  }
+
+  const gratPeriods = totalYrs >= 5 ? Math.min(33, Math.floor((totalYrs * 12 + 3) / 6)) : 0;
+  const gratuityCCS = Math.min(0.25 * retBasic * (1 + retDA / 100) * gratPeriods, gratCap > 0 ? gratCap : Infinity);
+
+  const UPS_MIN = 10000;
+  const upsEligible     = totalYrs >= 10;
+  const upsFactor       = totalYrs >= 25 ? 1 : totalYrs / 25;
+  const upsPct          = 50 * upsFactor;
+  const upsCalcFull     = upsAvgBasic * 0.5 * upsFactor;
+  const upsMinApplied   = upsEligible && upsCalcFull < UPS_MIN;
+  const upsFullPension  = upsEligible ? Math.max(upsCalcFull, UPS_MIN) : 0;
+  const upsPension      = upsFullPension * (1 - upsWithdrawPct);
+  const upsPensionDR    = upsPension * (1 + retDA / 100);
+  const sixBlocks       = Math.floor(totalYrs * 2);
+  const upsLumpsumBase  = (1/10) * retBasic * (1 + retDA/100) * sixBlocks;
+  const upsIcWithdraw   = upsIC * upsWithdrawPct;
+  const upsTotalLumpsum = upsLumpsumBase + upsIcWithdraw;
+  const upsGratuity     = gratuityCCS;
+
+  const npsAnnuityCorpus  = npsTotalCorpus * annPct;
+  const npsLumpsum        = npsTotalCorpus * (1 - annPct);
+  const npsAnnuityPension = (npsAnnuityCorpus * annRate) / 12;
+  const npsFdIncome       = fdOn ? (npsLumpsum * fdRate) / 12 : 0;
+  const npsMonthlyPension = npsAnnuityPension + npsFdIncome;
+  const npsGratuity       = gratuityCCS;
+
+  const RNPS_MIN = 7500;
+  const rnpsEligible  = totalYrs >= 10;
+  const rnpsFactor    = totalYrs >= 20 ? 1 : totalYrs / 20;
+  const rnpsPension   = rnpsEligible ? Math.max(retBasic * 0.5 * rnpsFactor, RNPS_MIN) : 0;
+  const rnpsPensionDR = rnpsPension * (1 + retDA / 100);
+  const rnpsGratuity  = gratuityCCS;
+  const rnpsFamily    = rnpsPension * 0.6;
+
+  const npsScore  = npsMonthlyPension + (npsLumpsum + npsGratuity) / 120;
+  const upsScore  = upsPensionDR + (upsTotalLumpsum + upsGratuity) / 120;
+  const rnpsScore = rnpsPensionDR + rnpsGratuity / 120;
+  const scores    = [{k:'NPS',v:npsScore},{k:'UPS',v:upsScore},{k:'RNPS',v:rnpsScore}].sort((a,b)=>b.v-a.v);
+  const winner    = scores[0].k;
+
+  document.getElementById('form-section').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+  if (!noScroll) document.getElementById('results').scrollIntoView({behavior:'smooth'});
+
+  const empName = (document.getElementById('empName').value || '').trim();
+  const empNameEl = document.getElementById('reportEmpName');
+  if (empName) {
+    const safeEmp = empName.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    empNameEl.innerHTML = `<span style="color:var(--accent);font-weight:600;">${L('Employee','कर्मचारी')}:</span> ${safeEmp}`;
+    empNameEl.style.display = 'inline-flex';
+  } else {
+    empNameEl.textContent = '';
+    empNameEl.style.display = 'none';
+  }
+
+  document.getElementById('summaryChips').innerHTML = [
+    `<div class="chip">${L('Service','सेवा')}: <strong>${totalYrs.toFixed(1)} ${L('yrs','वर्षे')}</strong></div>`,
+    `<div class="chip">${L('Retires','सेवानिवृत्ती')}: <strong>${retD.toLocaleDateString(LOC(),{month:'short',year:'numeric'})} (${L('Age','वय')} ${retAge})</strong></div>`,
+    `<div class="chip">${L('Last Basic','शेवटचे मूळ वेतन')}: <strong>${fmt(retBasic)}</strong></div>`,
+    `<div class="chip">${L('DA at Retirement','सेवानिवृत्तीच्या वेळी DA')}: <strong>${retDA}%</strong></div>`,
+    `<div class="chip">${L('Designation','पदनाम')}: <strong>${dz(retRow.designation)}</strong></div>`,
+    `<div class="chip">${L('Pay Era at Joining','रुजू होतानाचा वेतन आयोग')}: <strong>${joinedUnder6th ? L('6th CPC','6 वा आयोग') : L('7th CPC','7 वा आयोग')}</strong></div>`,
+  ].join('');
+
+  const winnerNames = {
+    NPS:  L('NPS (market-linked)', 'NPS (बाजाराशी निगडित)'),
+    UPS:  L('UPS (Unified Pension Scheme)', 'UPS (एकीकृत पेन्शन योजना)'),
+    RNPS: L('Maharashtra RNPS', 'महाराष्ट्र RNPS')
+  };
+  document.getElementById('winnerText').textContent = L(`${winnerNames[winner]} scores highest on the combined benefit measure`, `एकत्रित लाभाच्या मोजमापात ${winnerNames[winner]} सर्वाधिक ठरते`);
+  document.getElementById('winnerSub').textContent =
+    L(`Monthly (UPS/RNPS incl. DR): NPS ${fmt(npsMonthlyPension)} · UPS ${fmt(upsPensionDR)} · RNPS ${fmt(rnpsPensionDR)}. `, `मासिक (UPS/RNPS महागाई सवलतीसह): NPS ${fmt(npsMonthlyPension)} · UPS ${fmt(upsPensionDR)} · RNPS ${fmt(rnpsPensionDR)}. `) +
+    L(`Note: UPS is a Central Government scheme — Maharashtra state/aided-college staff should compare NPS with RNPS.`, `टीप: UPS ही केंद्र सरकारची योजना आहे — महाराष्ट्र राज्य/अनुदानित महाविद्यालयीन कर्मचाऱ्यांनी NPS ची तुलना RNPS शी करावी.`);
+
+  document.getElementById('npsTotalCorpus').textContent    = fmt(npsTotalCorpus);
+  document.getElementById('npsLumpsum').textContent        = fmt(npsLumpsum);
+  document.getElementById('npsLumpsumNote').textContent    = L(`${Math.round((1-annPct)*100)}% corpus · Tax-free on retirement withdrawal`, `${Math.round((1-annPct)*100)}% कॉर्पस · सेवानिवृत्तीवेळी काढताना करमुक्त`);
+  document.getElementById('npsMonthlyPension').textContent = `₹${Math.round(npsMonthlyPension).toLocaleString('en-IN')}${MO()}`;
+  document.getElementById('npsAnnuityNote').textContent    = (fdOn
+      ? L(`Annuity ₹${Math.round(npsAnnuityPension).toLocaleString('en-IN')} + FD interest ₹${Math.round(npsFdIncome).toLocaleString('en-IN')} (lump sum ${fmt(npsLumpsum)} @ ${(fdRate*100).toFixed(1)}%)`,
+          `ॲन्युइटी ₹${Math.round(npsAnnuityPension).toLocaleString('en-IN')} + FD व्याज ₹${Math.round(npsFdIncome).toLocaleString('en-IN')} (एकरकमी ${fmt(npsLumpsum)} @ ${(fdRate*100).toFixed(1)}%)`)
+      : L(`${Math.round(annPct*100)}% corpus (${fmt(npsAnnuityCorpus)}) annuitised @ ${(annRate*100).toFixed(1)}%`,
+          `${Math.round(annPct*100)}% कॉर्पस (${fmt(npsAnnuityCorpus)}) ॲन्युइटीसाठी @ ${(annRate*100).toFixed(1)}%`))
+      + L(' · No DR on NPS annuity', ' · NPS ॲन्युइटीवर महागाई सवलत नाही');
+  document.getElementById('npsGratuity').textContent       = fmt(npsGratuity);
+
+  document.getElementById('upsMonthlyPension').textContent = upsEligible ? `₹${Math.round(upsPension).toLocaleString('en-IN')}${MO()}` : L('Not eligible','पात्र नाही');
+  const wNoteEn = upsWithdrawPct > 0 ? ` · reduced by ${Math.round(upsWithdrawPct*100)}% for corpus withdrawal` : '';
+  const wNoteMr = upsWithdrawPct > 0 ? ` · कॉर्पस काढल्यामुळे ${Math.round(upsWithdrawPct*100)}% कपात` : '';
+  document.getElementById('upsPensionNote').textContent = !upsEligible
+    ? L('Less than 10 years of service — no assured UPS pension','10 वर्षांपेक्षा कमी सेवा — UPS अंतर्गत निश्चित पेन्शन नाही')
+    : totalYrs >= 25
+      ? L(`50% of last 12-mo avg basic (${fmt(upsAvgBasic)})${wNoteEn}`, `शेवटच्या 12 महिन्यांच्या सरासरी मूळ वेतनाच्या (${fmt(upsAvgBasic)}) 50%${wNoteMr}`)
+      : L(`Reduced: ${upsPct.toFixed(1)}% of 12-mo avg basic (${fmt(upsAvgBasic)})${upsMinApplied?' — min ₹10,000':''}${wNoteEn}`,
+          `कमी केलेली: 12 महिन्यांच्या सरासरी मूळ वेतनाच्या (${fmt(upsAvgBasic)}) ${upsPct.toFixed(1)}%${upsMinApplied?' — किमान ₹10,000':''}${wNoteMr}`);
+  document.getElementById('upsPensionDR').textContent = upsEligible ? `₹${Math.round(upsPensionDR).toLocaleString('en-IN')}${MO()}` : '—';
+  document.getElementById('upsFamily').textContent    = upsEligible ? `₹${Math.round(upsPension*0.6).toLocaleString('en-IN')}${MO()}` : '—';
+  document.getElementById('upsLumpsum').textContent   = fmt(upsTotalLumpsum);
+  document.getElementById('upsLumpsumNote').textContent = upsWithdrawPct > 0
+    ? L(`1/10th lump sum ${fmt(upsLumpsumBase)} + ${Math.round(upsWithdrawPct*100)}% corpus withdrawal ${fmt(upsIcWithdraw)}`,
+        `1/10 एकरकमी ${fmt(upsLumpsumBase)} + ${Math.round(upsWithdrawPct*100)}% कॉर्पस काढणे ${fmt(upsIcWithdraw)}`)
+    : L(`1/10 of (Basic+DA) per 6m block (${sixBlocks} blocks) · 0% corpus withdrawn`,
+        `प्रत्येक 6 महिन्यांसाठी (मूळ वेतन+DA) चा 1/10 (${sixBlocks} सहामाही) · 0% कॉर्पस काढला`);
+  document.getElementById('upsGratuity').textContent  = fmt(upsGratuity);
+
+  document.getElementById('rnpsPension').textContent = rnpsEligible ? `₹${Math.round(rnpsPension).toLocaleString('en-IN')}${MO()}` : L('Not eligible','पात्र नाही');
+  document.getElementById('rnpsPensionNote').textContent = !rnpsEligible
+    ? L('Less than 10 years of service — no assured pension under RNPS','10 वर्षांपेक्षा कमी सेवा — RNPS अंतर्गत निश्चित पेन्शन नाही')
+    : totalYrs >= 20
+      ? L('50% of last drawn basic (20+ years of service)','शेवटच्या मूळ वेतनाच्या 50% (20+ वर्षे सेवा)')
+      : L(`Proportionate: 50% × ${totalYrs.toFixed(1)}/20 yrs of last basic${rnpsPension===RNPS_MIN?' (minimum ₹7,500 applied)':''}`,
+          `प्रमाणशीर: शेवटच्या मूळ वेतनाच्या 50% × ${totalYrs.toFixed(1)}/20 वर्षे${rnpsPension===RNPS_MIN?' (किमान ₹7,500 लागू)':''}`);
+  document.getElementById('rnpsPensionDR').textContent  = rnpsEligible ? `₹${Math.round(rnpsPensionDR).toLocaleString('en-IN')}${MO()}` : '—';
+  document.getElementById('rnpsCorpusNote').textContent = L(`Govt: ${fmt(npsTotalCorpus*0.6)} · Annuity: ${fmt(npsTotalCorpus*0.4)}`, `शासन: ${fmt(npsTotalCorpus*0.6)} · ॲन्युइटी: ${fmt(npsTotalCorpus*0.4)}`);
+  document.getElementById('rnpsGratuity').textContent   = fmt(rnpsGratuity);
+  document.getElementById('rnpsFamily').textContent     = rnpsEligible ? `₹${Math.round(rnpsFamily).toLocaleString('en-IN')}${MO()}` : '—';
+
+  const pvFactor        = 1 / Math.pow(1 + inflation, yToR);
+  const pvNpsCorpus     = npsTotalCorpus    * pvFactor;
+  const pvNpsLumpsum    = npsLumpsum        * pvFactor;
+  const pvNpsPension    = npsMonthlyPension * pvFactor;
+  const pvNpsGratuity   = npsGratuity       * pvFactor;
+  const pvUpsPension    = upsPension        * pvFactor;
+  const pvUpsPensionDR  = upsPensionDR      * pvFactor;
+  const pvUpsLumpsum    = upsTotalLumpsum   * pvFactor;
+  const pvUpsGratuity   = upsGratuity       * pvFactor;
+  const pvRnpsPension   = rnpsPension       * pvFactor;
+  const pvRnpsPensionDR = rnpsPensionDR     * pvFactor;
+  const pvRnpsGratuity  = rnpsGratuity      * pvFactor;
+  const pvUpsFamily     = (upsEligible ? upsPension * 0.6 : 0) * pvFactor;
+  const pvRnpsFamily    = rnpsFamily * pvFactor;
+
+  document.getElementById('pvNpsCorpus').textContent     = fmt(pvNpsCorpus);
+  document.getElementById('pvNpsLumpsum').textContent    = fmt(pvNpsLumpsum);
+  document.getElementById('pvNpsPension').textContent    = fmt(pvNpsPension);
+  document.getElementById('pvNpsGratuity').textContent   = fmt(pvNpsGratuity);
+  document.getElementById('pvUpsPension').textContent    = fmt(pvUpsPension);
+  document.getElementById('pvUpsPensionDR').textContent  = fmt(pvUpsPensionDR);
+  document.getElementById('pvUpsLumpsum').textContent    = fmt(pvUpsLumpsum);
+  document.getElementById('pvUpsGratuity').textContent   = fmt(pvUpsGratuity);
+  document.getElementById('pvRnpsPension').textContent   = fmt(pvRnpsPension);
+  document.getElementById('pvRnpsPensionDR').textContent = fmt(pvRnpsPensionDR);
+  document.getElementById('pvRnpsGratuity').textContent  = fmt(pvRnpsGratuity);
+  document.getElementById('pvUpsFamily').textContent     = upsEligible  ? fmt(pvUpsFamily)  : '—';
+  document.getElementById('pvRnpsFamily').textContent    = rnpsEligible ? fmt(pvRnpsFamily) : '—';
+
+  const pvBanner = document.getElementById('pvInsightBanner');
+  pvBanner.style.display = 'block';
+  document.getElementById('pvInsightText').innerHTML =
+    L(`At <strong style="color:var(--text)">${(inflation*100).toFixed(1).replace(/\.0$/,'')}% inflation</strong> over <strong style="color:var(--text)">${yToR.toFixed(1)} years</strong>, `,
+      `<strong style="color:var(--text)">${yToR.toFixed(1)} वर्षांत</strong> <strong style="color:var(--text)">${(inflation*100).toFixed(1).replace(/\.0$/,'')}% महागाई</strong> गृहीत धरल्यास, `) +
+    L(`₹1 at retirement = <strong style="color:var(--accent3)">₹${pvFactor.toFixed(3)}</strong> today. `,
+      `सेवानिवृत्तीच्या वेळचा ₹1 = आजचे <strong style="color:var(--accent3)">₹${pvFactor.toFixed(3)}</strong>. `) +
+    L(`NPS corpus <strong style="color:var(--nps)">${fmt(npsTotalCorpus)}</strong> → <strong style="color:var(--accent3)">${fmt(pvNpsCorpus)}</strong> in today's money. `,
+      `NPS कॉर्पस <strong style="color:var(--nps)">${fmt(npsTotalCorpus)}</strong> → आजच्या मूल्यात <strong style="color:var(--accent3)">${fmt(pvNpsCorpus)}</strong>. `) +
+    L(`UPS pension incl. DR <strong style="color:var(--ups)">${fmt(upsPensionDR)}/mo</strong> → <strong style="color:var(--accent3)">${fmt(pvUpsPensionDR)}/mo</strong> purchasing power today. `,
+      `UPS पेन्शन (DR सह) <strong style="color:var(--ups)">${fmt(upsPensionDR)}${MO()}</strong> → आजची क्रयशक्ती <strong style="color:var(--accent3)">${fmt(pvUpsPensionDR)}${MO()}</strong>. `) +
+    L(`RNPS pension incl. DR <strong style="color:var(--rnps)">${fmt(rnpsPensionDR)}/mo</strong> → <strong style="color:var(--accent3)">${fmt(pvRnpsPensionDR)}/mo</strong>.`,
+      `RNPS पेन्शन (DR सह) <strong style="color:var(--rnps)">${fmt(rnpsPensionDR)}${MO()}</strong> → <strong style="color:var(--accent3)">${fmt(pvRnpsPensionDR)}${MO()}</strong>.`) +
+    (joinedUnder6th ? `<br><em style="color:var(--muted)">📌 ${L('6th CPC pay applied from joining through Dec 2015. 7th CPC fitment 2.57× applied from January 1, 2016.','रुजू झाल्यापासून डिसेंबर 2015 पर्यंत 6 व्या आयोगाचे वेतन लागू. 1 जानेवारी 2016 पासून 7 व्या आयोगाचा 2.57× फिटमेंट लागू.')}</em>` : '') +
+    `<br><em style="color:var(--muted)">📌 ${L(`NPS employer contribution: ${Math.round(empRold*100)}% until March 2019, raised to ${Math.round(empRnew*100)}% from April 1, 2019 — applied month-by-month in corpus calculation.`,`NPS नियोक्ता अंशदान: मार्च 2019 पर्यंत ${Math.round(empRold*100)}%, 1 एप्रिल 2019 पासून ${Math.round(empRnew*100)}% — कॉर्पस गणनेत महिन्यानुसार लागू केले.`)}</em>`;
+
+  // ══ CHARTS (Theme-aware) ══
+  const chartsOk = (typeof Chart !== 'undefined');
+  document.getElementById('chartNote').style.display = chartsOk ? 'none' : 'block';
+  setTimeout(() => {
+    if (!chartsOk) return;
+    const ct = getChartTheme();
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const alpha = (hex, a) => {
+      const h = hex.replace('#','');
+      const r = parseInt(h.slice(0,2),16), g = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
+      return `rgba(${r},${g},${b},${a})`;
+    };
+
+    mkChart('chartMonthly','bar',{
+      labels:[L('Monthly Pension','मासिक पेन्शन')],
+      datasets:[
+        {label:L('NPS Monthly (Annuity + FD)','NPS मासिक (ॲन्युइटी + FD)'), data:[Math.round(npsMonthlyPension)], backgroundColor:alpha(ct.nps,.78), borderColor:ct.nps, borderWidth:2, borderRadius:10},
+        {label:L('UPS Monthly Pension (incl. DR)','UPS मासिक पेन्शन (DR सह)'), data:[Math.round(upsPensionDR)], backgroundColor:alpha(ct.ups,.78), borderColor:ct.ups, borderWidth:2, borderRadius:10},
+        {label:L('RNPS Monthly Pension (incl. DR)','RNPS मासिक पेन्शन (DR सह)'), data:[Math.round(rnpsPensionDR)], backgroundColor:alpha(ct.rnps,.78), borderColor:ct.rnps, borderWidth:2, borderRadius:10},
+      ]
+    }, BASE_OPTS(L('Monthly Pension (₹)','मासिक पेन्शन (₹)')));
+
+    const lumpLabels = [L('NPS Corpus','NPS कॉर्पस'),L('NPS Lump Sum','NPS एकरकमी'),L('NPS Gratuity','NPS उपदान'),L('UPS Lump Sum','UPS एकरकमी'),L('UPS Gratuity','UPS उपदान'),L('RNPS Gratuity','RNPS उपदान')];
+    const lumpData   = [Math.round(npsTotalCorpus),Math.round(npsLumpsum),Math.round(npsGratuity),Math.round(upsTotalLumpsum),Math.round(upsGratuity),Math.round(rnpsGratuity)];
+    const lumpBg     = [alpha(ct.nps,.82),alpha(ct.nps,.52),alpha(ct.green,.65),alpha(ct.ups,.82),alpha(ct.ups,.52),alpha(ct.rnps,.72)];
+    const lumpBorder = [ct.nps,ct.nps,ct.green,ct.ups,ct.ups,ct.rnps];
+
+    const lumpOpts = BASE_OPTS(L('Amount (₹)','रक्कम (₹)'));
+    lumpOpts.plugins.legend = { display:false };
+    mkChart('chartLumpsum','bar',{
+      labels: lumpLabels,
+      datasets:[{ label:L('Amount (₹)','रक्कम (₹)'), data:lumpData, backgroundColor:lumpBg, borderColor:lumpBorder, borderWidth:2, borderRadius:8 }]
+    }, lumpOpts);
+
+    mkChart('chartPaygrowth','line',{
+      labels: payHistory.map(r=>r.year),
+      datasets:[
+        {label:L('Basic Pay','मूळ वेतन'), data:payHistory.map(r=>r.basic), borderColor:ct.ups, backgroundColor:alpha(ct.ups, isLight?.12:.08), fill:true, tension:0.35, pointBackgroundColor:ct.ups, pointRadius:3.5, pointHoverRadius:6, borderWidth:2.5},
+        {label:L('Gross Pay (Basic+DA)','एकूण वेतन (मूळ+DA)'), data:payHistory.map(r=>r.gross), borderColor:ct.nps, backgroundColor:alpha(ct.nps, isLight?.10:.06), fill:true, tension:0.35, pointBackgroundColor:ct.nps, pointRadius:3.5, pointHoverRadius:6, borderWidth:2.5},
+      ]
+    }, BASE_OPTS(L('Pay (₹)','वेतन (₹)')));
+
+    const cumLbls = Array.from({length:21},(_,i)=>L('Yr ','वर्ष ')+i);
+    let cNPS=0, cUPS=0, cRNPS=0; const dNPS=[0], dUPS=[0], dRNPS=[0];
+    for(let i=1;i<=20;i++){
+      cNPS+=npsMonthlyPension*12; const drI=(retDA+daG*(i-1))/100; cUPS+=upsPension*(1+drI)*12; cRNPS+=rnpsPension*(1+drI)*12;
+      dNPS.push(Math.round(cNPS)); dUPS.push(Math.round(cUPS)); dRNPS.push(Math.round(cRNPS));
+    }
+    mkChart('chartCumulative','line',{
+      labels:cumLbls,
+      datasets:[
+        {label:L('NPS Cumulative','NPS एकत्रित'), data:dNPS, borderColor:ct.nps, backgroundColor:alpha(ct.nps,.09), fill:true, tension:0.3, pointBackgroundColor:ct.nps, pointRadius:2.5, borderWidth:2.5},
+        {label:L('UPS Cumulative','UPS एकत्रित'), data:dUPS, borderColor:ct.ups, backgroundColor:alpha(ct.ups,.09), fill:true, tension:0.3, pointBackgroundColor:ct.ups, pointRadius:2.5, borderWidth:2.5},
+        {label:L('RNPS Cumulative','RNPS एकत्रित'), data:dRNPS, borderColor:ct.rnps, backgroundColor:alpha(ct.rnps,.09), fill:true, tension:0.3, pointBackgroundColor:ct.rnps, pointRadius:2.5, borderWidth:2.5},
+      ]
+    }, BASE_OPTS(L('Total Pension Received (₹)','मिळालेली एकूण पेन्शन (₹)')));
+
+    const pvNominals = [npsTotalCorpus,npsLumpsum,npsMonthlyPension*12,npsGratuity,upsPensionDR*12,upsTotalLumpsum,upsGratuity,rnpsPensionDR*12,rnpsGratuity];
+    const pvReals    = [pvNpsCorpus,pvNpsLumpsum,pvNpsPension*12,pvNpsGratuity,pvUpsPensionDR*12,pvUpsLumpsum,pvUpsGratuity,pvRnpsPensionDR*12,pvRnpsGratuity];
+    mkChart('chartPvcompare','bar',{
+      labels:[L('NPS Corpus','NPS कॉर्पस'),L('NPS Lump Sum','NPS एकरकमी'),L('NPS Monthly×12','NPS मासिक×12'),L('NPS Gratuity','NPS उपदान'),L('UPS Monthly×12 (DR)','UPS मासिक×12 (DR)'),L('UPS Lump Sum','UPS एकरकमी'),L('UPS Gratuity','UPS उपदान'),L('RNPS Monthly×12 (DR)','RNPS मासिक×12 (DR)'),L('RNPS Gratuity','RNPS उपदान')],
+      datasets:[
+        {label:L('Nominal (Future ₹)','नाममात्र (भविष्यातील ₹)'), data:pvNominals.map(Math.round), backgroundColor:alpha(ct.nps,.55), borderColor:ct.nps, borderWidth:2, borderRadius:6},
+        {label:L(`Real PV @ ${Math.round(inflation*100)}% inflation`,`वास्तविक PV @ ${Math.round(inflation*100)}% महागाई`), data:pvReals.map(Math.round), backgroundColor:alpha(ct.ups,.65), borderColor:ct.ups, borderWidth:2, borderRadius:6},
+      ]
+    }, BASE_OPTS(L('Amount (₹)','रक्कम (₹)')));
+  }, 100);
+
+  // ── Career Timeline ──
+  const tlEv = [
+    {year:joinYear, label:L('Joined Service','सेवेत रुजू'),
+     detail:`${joinedUnder6th?L('6th CPC','6 वा आयोग'):L('7th CPC','7 वा आयोग')} · ${dz('Assistant Professor')} · ${L('Basic','मूळ वेतन')}: ${fmt(startBasic)}${joinedUnder6th?` (PB-3 + ${L('GP','ग्रेड पे')} ₹6,000)`:` (${L('Level','स्तर')} 10)`}`, type:'join'},
+    ...(joinedUnder6th && CPC7_YEAR <= retYear
+      ? [{year:CPC7_YEAR, label:L('7th Pay Commission — UGC','7 वा वेतन आयोग — UGC'),
+          detail:L('Fitment 2.57× on 6th CPC basic. Pay matrix effective January 1, 2016. DA reset to 0%.','6 व्या आयोगाच्या मूळ वेतनावर 2.57× फिटमेंट. वेतन मॅट्रिक्स 1 जानेवारी 2016 पासून लागू. DA शून्य.'), type:'cpc'}] : []),
+    ...(joinYear <= 2019 && retYear >= 2019
+      ? [{year:2019, label:L('NPS Employer Contribution Revised','NPS नियोक्ता अंशदान सुधारित'),
+          detail:L(`Raised from ${Math.round(empRold*100)}% → ${Math.round(empRnew*100)}% w.e.f. April 1, 2019`,`1 एप्रिल 2019 पासून ${Math.round(empRold*100)}% वरून ${Math.round(empRnew*100)}% केले`), type:'nps'}] : []),
+    ...(upsInService && optY >= joinYear ? [{year:optY, label:L('Opted for UPS','UPS निवडले'),
+          detail:L(`From ${optD.toLocaleDateString(LOC(),{month:'long',year:'numeric'})}: Govt contribution ${((upsGovtInd+upsGovtPool)*100).toFixed(1)}% (${(upsGovtInd*100).toFixed(1)}% to your account + ${(upsGovtPool*100).toFixed(1)}% to common pool); employee 10%.`,
+                   `${optD.toLocaleDateString(LOC(),{month:'long',year:'numeric'})} पासून: शासन अंशदान ${((upsGovtInd+upsGovtPool)*100).toFixed(1)}% (${(upsGovtInd*100).toFixed(1)}% तुमच्या खात्यात + ${(upsGovtPool*100).toFixed(1)}% सामायिक पूलमध्ये); कर्मचारी 10%.`), type:'nps'}] : []),
+    ...(willLvl11 ? [{year:lvl11Date.getFullYear(), label:evl('Promoted: Asst. Prof. (Sr. Scale)'),
+      detail:L(`After ${lvl11Yrs} yrs · ${lvl11Date.getFullYear()<CPC7_YEAR?'PB-3 + GP ₹7,000 (6th CPC)':'Level 11 (7th CPC)'} · Entry basic: ${fmt(lvl11Date.getFullYear()<CPC7_YEAR?CPC6_PAY.lvl11:UGC_PAY.lvl11)}`,
+               `${lvl11Yrs} वर्षांनंतर · ${lvl11Date.getFullYear()<CPC7_YEAR?'PB-3 + ग्रेड पे ₹7,000 (6 वा आयोग)':'स्तर 11 (7 वा आयोग)'} · सुरुवातीचे मूळ वेतन: ${fmt(lvl11Date.getFullYear()<CPC7_YEAR?CPC6_PAY.lvl11:UGC_PAY.lvl11)}`), type:'promo'}] : []),
+    ...(willLvl12 ? [{year:lvl12Date.getFullYear(), label:evl('Promoted: Asst. Prof. (Sel. Grade)'),
+      detail:L(`After ${lvl12Yrs} yrs · ${lvl12Date.getFullYear()<CPC7_YEAR?'PB-3 + GP ₹8,000 (6th CPC)':'Level 12 (7th CPC)'} · Entry basic: ${fmt(lvl12Date.getFullYear()<CPC7_YEAR?CPC6_PAY.lvl12:UGC_PAY.lvl12)}`,
+               `${lvl12Yrs} वर्षांनंतर · ${lvl12Date.getFullYear()<CPC7_YEAR?'PB-3 + ग्रेड पे ₹8,000 (6 वा आयोग)':'स्तर 12 (7 वा आयोग)'} · सुरुवातीचे मूळ वेतन: ${fmt(lvl12Date.getFullYear()<CPC7_YEAR?CPC6_PAY.lvl12:UGC_PAY.lvl12)}`), type:'promo'}] : []),
+    ...(willAssoc ? [{year:assocDate.getFullYear(), label:evl('Promoted: Associate Professor'),
+      detail:L(`After ${assocYrs} yrs · ${assocDate.getFullYear()<CPC7_YEAR?'PB-4 + GP ₹9,000 (6th CPC)':'Level 13A (7th CPC)'} · Entry basic: ${fmt(assocDate.getFullYear()<CPC7_YEAR?CPC6_PAY.assoc:UGC_PAY.assoc)}`,
+               `${assocYrs} वर्षांनंतर · ${assocDate.getFullYear()<CPC7_YEAR?'PB-4 + ग्रेड पे ₹9,000 (6 वा आयोग)':'स्तर 13A (7 वा आयोग)'} · सुरुवातीचे मूळ वेतन: ${fmt(assocDate.getFullYear()<CPC7_YEAR?CPC6_PAY.assoc:UGC_PAY.assoc)}`), type:'promo'}] : []),
+    ...(willProf  ? [{year:profDate.getFullYear(),  label:evl('Promoted: Professor'),
+      detail:L(`After ${profYrs} yrs · ${profDate.getFullYear()<CPC7_YEAR?'PB-4 + GP ₹10,000 (6th CPC)':'Level 14 (7th CPC)'} · Entry basic: ${fmt(profDate.getFullYear()<CPC7_YEAR?CPC6_PAY.prof:UGC_PAY.prof)}`,
+               `${profYrs} वर्षांनंतर · ${profDate.getFullYear()<CPC7_YEAR?'PB-4 + ग्रेड पे ₹10,000 (6 वा आयोग)':'स्तर 14 (7 वा आयोग)'} · सुरुवातीचे मूळ वेतन: ${fmt(profDate.getFullYear()<CPC7_YEAR?CPC6_PAY.prof:UGC_PAY.prof)}`), type:'promo'}] : []),
+    ...futureCpcs.filter(c=>c.year<=retYear).map(c=>({year:c.year, label:evl(c.name),
+      detail:L(`Fitment ${c.factor}× · Pay scales revised. DA reset to 0%.`,`फिटमेंट ${c.factor}× · वेतनश्रेणी सुधारित. DA शून्य.`), type:'cpc'})),
+    {year:retYear, label:evl('Retirement'),
+      detail:L(`Last Basic: ${fmt(retBasic)} · ${retRow.designation} · ${totalYrs.toFixed(1)} years service`,`शेवटचे मूळ वेतन: ${fmt(retBasic)} · ${dz(retRow.designation)} · ${totalYrs.toFixed(1)} वर्षे सेवा`), type:'retire'},
+  ].sort((a,b)=>a.year-b.year);
+
+  document.getElementById('careerTimeline').innerHTML = tlEv.map(e => `
+    <div class="timeline-item" style="${e.type==='nps'?'border-color:rgba(126,184,212,.35);':e.type==='cpc'?'border-color:var(--badge-border);':''}">
+      <div class="timeline-year" style="color:${e.type==='nps'?'var(--nps)':'var(--accent)'}">${e.year}</div>
+      <div class="timeline-event">${e.label}</div>
+      <div class="timeline-detail">${e.detail}</div>
+    </div>`).join('');
+
+  // ── Pay Table ──
+  document.getElementById('payTable').innerHTML = payHistory.map(row => {
+    let tags = '';
+    const cpcTag = row.label.includes('7th') ? L('7th CPC','7 वा आयोग')
+                 : row.label.includes('8th') ? L('8th CPC','8 वा आयोग')
+                 : row.label.includes('9th') ? L('9th CPC','9 वा आयोग')
+                 : row.label.includes('10th') ? L('10th CPC','10 वा आयोग')
+                 : L('Pay Comm.','वेतन आयोग');
+    if (row.event === 'join') tags += `<span class="tag join">${L('Joining','रुजू')}</span>`;
+    if (row.hasPromo) tags += `<span class="tag promo">${L('Promotion','पदोन्नती')}</span>`;
+    if (row.hasCpc)   tags += `<span class="tag paycomm">${cpcTag}</span>`;
+    if (row.year === retYear) tags += `<span class="tag retire">${L('Retirement','सेवानिवृत्ती')}</span>`;
+
+    const eraTag = row.cpcEra === '6th'
+      ? `<span style="font-size:10px;background:var(--pv-bg);color:var(--accent3);padding:1px 6px;border-radius:4px;margin-left:4px;">${L('6th CPC','6 वा आयोग')}</span>`
+      : '';
+    const npsNote = `<span style="font-size:10px;color:var(--muted);margin-left:4px;">${L('Emp','नियोक्ता')} ${row.empR}%</span>`;
+    const daDisplay = row.hasCpc
+      ? `<span style="color:var(--accent-red);font-weight:700;" title="${L('DA reset to 0% after this Pay Commission','या वेतन आयोगानंतर DA शून्य होतो')}">${row.da}% ${L('↺ reset','↺ शून्य')}</span>`
+      : `${row.da}%`;
+    return `<tr>
+      <td class="mono"><strong>${row.year}</strong></td>
+      <td>${evl(row.label)} ${tags}</td>
+      <td style="font-size:12px;color:var(--muted)">${dz(row.designation)}${eraTag}</td>
+      <td class="mono">${fmtFull(row.basic)}</td>
+      <td class="mono">${daDisplay}</td>
+      <td class="mono" style="color:var(--accent)">${fmtFull(row.gross)}${npsNote}</td>
+    </tr>`;
+  }).join('');
+
+}
+
+function resetForm() {
+  document.getElementById('form-section').style.display='block';
+  document.getElementById('results').style.display='none';
+  document.getElementById('pvInsightBanner').style.display='none';
+  const daField = document.getElementById('daAtRetirement');
+  delete daField.dataset.manuallyEdited;
+  daField.value = '';
+  computeDerived();
+  document.querySelectorAll('.chart-tab').forEach((t,i)=>t.classList.toggle('active',i===0));
+  document.querySelectorAll('.chart-panel').forEach((p,i)=>p.classList.toggle('active',i===0));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>

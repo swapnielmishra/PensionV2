@@ -165,6 +165,34 @@
   .field input[readonly] { color:var(--accent); font-family:'DM Mono','Noto Sans Devanagari',monospace; font-size:14px; cursor:not-allowed; opacity:.9; }
   .field-hint { font-size:11.5px; color:var(--muted); margin-top:2px; line-height:1.45; }
 
+  /* ── Scenario Presets ── */
+  .scenario-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .scenario-btn {
+    display:flex; flex-direction:column; align-items:flex-start; gap:6px;
+    padding:16px; border-radius:14px;
+    background:var(--surface2); border:1.5px solid var(--border);
+    color:var(--text); text-align:left; cursor:pointer;
+    font-family:inherit; transition:all .2s; position:relative;
+  }
+  .scenario-btn:hover { border-color:var(--badge-border); transform:translateY(-1px); }
+  .scenario-btn.active {
+    border-color:var(--accent);
+    background:var(--badge-bg);
+    box-shadow:0 0 0 3px var(--badge-bg);
+  }
+  .scenario-btn.sc-min.active { border-color:var(--accent-red); background:var(--err-bg); box-shadow:0 0 0 3px var(--err-bg); }
+  .scenario-btn.sc-max.active { border-color:var(--accent3); background:var(--pv-bg); box-shadow:0 0 0 3px var(--pv-bg); }
+  .sc-head { display:flex; align-items:center; justify-content:space-between; width:100%; gap:6px; }
+  .sc-tag { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; padding:2px 8px; border-radius:100px; }
+  .sc-min .sc-tag { background:var(--err-bg); color:var(--accent-red); }
+  .sc-mod .sc-tag { background:var(--badge-bg); color:var(--accent); }
+  .sc-max .sc-tag { background:var(--pv-bg); color:var(--accent3); }
+  .sc-check { font-size:13px; opacity:0; transition:opacity .2s; font-weight:700; }
+  .scenario-btn.active .sc-check { opacity:1; }
+  .sc-title { font-family:'Playfair Display','Noto Serif Devanagari',serif; font-size:15.5px; font-weight:700; color:var(--text); line-height:1.25; }
+  .sc-specs { font-family:'DM Mono','Noto Sans Devanagari',monospace; font-size:11px; color:var(--muted); line-height:1.55; margin-top:2px; }
+  .sc-custom-note { display:none; margin-top:12px; font-size:12px; color:var(--accent); font-weight:600; }
+
   .adv-link {
     display:flex; align-items:center; gap:10px; width:100%; margin:0 0 20px;
     padding:14px 18px; min-height:50px;
@@ -327,7 +355,7 @@
     .card { padding:18px 14px; border-radius:14px; margin-bottom:16px; }
     .card-title { font-size:16.5px; }
     .card-desc { font-size:12.5px; margin-bottom:18px; }
-    .form-grid, .form-grid.cols-3 { grid-template-columns:1fr; gap:14px; }
+    .form-grid, .form-grid.cols-3, .scenario-grid { grid-template-columns:1fr; gap:12px; }
     /* 16px prevents iOS Safari zoom on input focus */
     .field input, .field select { font-size:16px; padding:12px 13px; }
     .compare-grid { grid-template-columns:1fr; gap:14px; }
@@ -518,6 +546,29 @@
       </div>
     </div>
 
+    <div class="card">
+      <div class="card-title"><span class="icon">🎯</span> Projection Scenario</div>
+      <p class="card-desc">Choose an economic assumption preset below. Selecting a scenario automatically updates NPS return, annuity, FD, DA, gratuity growth, inflation, and CPC fitment factors.</p>
+      <div class="scenario-grid" role="radiogroup" aria-label="Projection Scenario">
+        <button type="button" class="scenario-btn sc-min" id="scBtnMin" onclick="applyScenario('min')" aria-pressed="false">
+          <div class="sc-head"><span class="sc-tag">Worst Scenario</span><span class="sc-check">✓</span></div>
+          <div class="sc-title">Minimum Consideration</div>
+          <div class="sc-specs">NPS 5% · Annuity 4% · FD 5%<br>DA 4% · Grat. 5% · Infl. 8% · CPC 1.5×</div>
+        </button>
+        <button type="button" class="scenario-btn sc-mod active" id="scBtnMod" onclick="applyScenario('mod')" aria-pressed="true">
+          <div class="sc-head"><span class="sc-tag">Present Scenario</span><span class="sc-check">✓</span></div>
+          <div class="sc-title">Moderate Consideration</div>
+          <div class="sc-specs">NPS 8% · Annuity 6% · FD 5.9%<br>DA 5% · Grat. 6% · Infl. 5.5% · CPC 1.8×</div>
+        </button>
+        <button type="button" class="scenario-btn sc-max" id="scBtnMax" onclick="applyScenario('max')" aria-pressed="false">
+          <div class="sc-head"><span class="sc-tag">Optimistic Scenario</span><span class="sc-check">✓</span></div>
+          <div class="sc-title">Maximum Consideration</div>
+          <div class="sc-specs">NPS 12% · Annuity 8% · FD 6.9%<br>DA 6% · Grat. 7% · Infl. 5% · CPC 1.96×</div>
+        </button>
+      </div>
+      <div id="scCustomNote" class="sc-custom-note">✎ Custom parameters active (edited in Advance Configuration)</div>
+    </div>
+
     <button type="button" class="adv-link" id="advToggle" aria-expanded="false" onclick="toggleAdvanced()"><span class="gear">⚙</span><span>Advance Configuration</span><span class="arrow" id="advArrow">▸</span></button>
     <div id="advancedSettings" style="display:none">
 
@@ -586,13 +637,13 @@
           <span class="field-hint">If No, basic stays on the 7th CPC scale and DA keeps growing without any reset</span></div>
         <div class="field"><label>Include 8th CPC?</label><select id="cpc8on" onchange="syncCpcToggles()"><option value="yes" selected>Yes</option><option value="no">No</option></select><span class="field-hint">Notional date 1 Jan 2026 (report due 2027)</span></div>
         <div class="field"><label>8th CPC Year</label><input type="number" id="cpc8year" value="2026" inputmode="numeric"></div>
-        <div class="field"><label>8th CPC Fitment Factor</label><input type="number" id="cpc8factor" value="1.92" step="0.01" inputmode="decimal"><span class="field-hint">Expected ~1.92×</span></div>
+        <div class="field"><label>8th CPC Fitment Factor</label><input type="number" id="cpc8factor" value="1.8" step="0.01" inputmode="decimal"><span class="field-hint">Expected ~1.92×</span></div>
         <div class="field"><label>Include 9th CPC?</label><select id="cpc9on" onchange="syncCpcToggles()"><option value="yes" selected>Yes</option><option value="no">No</option></select></div>
         <div class="field"><label>9th CPC Year</label><input type="number" id="cpc9year" value="2036" inputmode="numeric"></div>
-        <div class="field"><label>9th CPC Fitment Factor</label><input type="number" id="cpc9factor" value="1.92" step="0.01" inputmode="decimal"></div>
+        <div class="field"><label>9th CPC Fitment Factor</label><input type="number" id="cpc9factor" value="1.8" step="0.01" inputmode="decimal"></div>
         <div class="field"><label>Include 10th CPC?</label><select id="cpc10on" onchange="syncCpcToggles()"><option value="yes" selected>Yes</option><option value="no">No</option></select></div>
         <div class="field"><label>10th CPC Year</label><input type="number" id="cpc10year" value="2046" inputmode="numeric"></div>
-        <div class="field"><label>10th CPC Fitment Factor</label><input type="number" id="cpc10factor" value="1.92" step="0.01" inputmode="decimal"></div>
+        <div class="field"><label>10th CPC Fitment Factor</label><input type="number" id="cpc10factor" value="1.8" step="0.01" inputmode="decimal"></div>
       </div>
     </div>
 
@@ -600,7 +651,7 @@
       <div class="card-title"><span class="icon">📈</span> NPS Configuration</div>
       <p class="card-desc">Employer contribution was <strong style="color:var(--accent)">10%</strong> until March 2019, then raised to <strong style="color:var(--accent)">14%</strong> from April 1, 2019. The calculator applies the correct rate automatically month by month.</p>
       <div class="form-grid">
-        <div class="field"><label>Expected NPS Return (% p.a.)</label><input type="number" id="npsReturn" value="9" step="0.1" inputmode="decimal"><span class="field-hint">Historical avg ~9–10%</span></div>
+        <div class="field"><label>Expected NPS Return (% p.a.)</label><input type="number" id="npsReturn" value="8" step="0.1" inputmode="decimal"><span class="field-hint">Historical avg ~9–10%</span></div>
         <div class="field"><label>Employee Contribution (%)</label><input type="number" id="npsEmpPct" value="10" inputmode="decimal"><span class="field-hint">10% of Basic + DA (fixed)</span></div>
         <div class="field"><label>Employer % (pre Apr 2019)</label><input type="number" id="npsEmpRPctOld" value="10" inputmode="decimal"><span class="field-hint">Was 10% before April 1, 2019</span></div>
         <div class="field"><label>Employer % (from Apr 2019)</label><input type="number" id="npsEmpRPct" value="14" inputmode="decimal"><span class="field-hint">Raised to 14% from April 1, 2019</span></div>
@@ -609,7 +660,7 @@
         <div class="field"><label>Invest Lump Sum in FD?</label>
           <select id="fdInvest"><option value="yes" selected>Yes – add FD interest to pension</option><option value="no">No – ignore lump sum income</option></select>
           <span class="field-hint">Lump sum (100% − annuity %) placed in Fixed Deposit</span></div>
-        <div class="field"><label>FD Interest Rate (% p.a.)</label><input type="number" id="fdRate" value="7" step="0.1" min="0" max="15" inputmode="decimal"><span class="field-hint">Monthly interest is added to NPS pension (principal stays intact)</span></div>
+        <div class="field"><label>FD Interest Rate (% p.a.)</label><input type="number" id="fdRate" value="5.9" step="0.1" min="0" max="15" inputmode="decimal"><span class="field-hint">Monthly interest is added to NPS pension (principal stays intact)</span></div>
       </div>
     </div>
 
@@ -640,15 +691,15 @@
       <div class="card-title"><span class="icon">📊</span> Dearness Allowance &amp; Assumptions</div>
       <p class="card-desc">DA growth rate used between pay commissions for gross pay &amp; pension calculations.</p>
       <div class="form-grid">
-        <div class="field"><label>DA Growth Rate (% per year)</label><input type="number" id="daGrowth" value="6" step="0.5" inputmode="decimal" onchange="computeDerived()"><span class="field-hint">DA resets to 0 after each Pay Commission, then grows at this rate</span></div>
+        <div class="field"><label>DA Growth Rate (% per year)</label><input type="number" id="daGrowth" value="5" step="0.5" inputmode="decimal" onchange="computeDerived()"><span class="field-hint">DA resets to 0 after each Pay Commission, then grows at this rate</span></div>
         <div class="field">
           <label>DA at Retirement (%) <span style="color:var(--accent);font-size:10px;font-weight:700;">EDITABLE</span> <button type="button" class="mini-btn" onclick="resetDaAuto()">↺ Reset to auto</button></label>
           <input type="number" id="daAtRetirement" placeholder="Auto-computed — override if needed" step="any" min="0" inputmode="decimal" style="color:var(--accent3);">
           <span class="field-hint">Auto-filled from the last pay-commission reset + growth. Type any value to override it; clear the box or tap Reset to go back to auto.</span>
         </div>
         <div class="field"><label>Present Gratuity Ceiling (₹)</label><input type="number" id="gratuityCap" value="2500000" step="100000" min="0" inputmode="numeric"><span class="field-hint">Current cap: ₹25 lakh (from 1 Jan 2024). Enter 0 for no cap.</span></div>
-        <div class="field"><label>Gratuity Ceiling Growth (% p.a.)</label><input type="number" id="gratuityGrowth" value="7" step="0.5" min="0" max="20" inputmode="decimal"><span class="field-hint">Past growth ~7.3% p.a. (₹3.5L in 1996 → ₹10L in 2006 → ₹20L in 2016 → ₹25L in 2024)</span></div>
-        <div class="field"><label>Inflation Rate for PV (% p.a.)</label><input type="number" id="inflationRate" value="6" step="0.5" min="1" max="20" inputmode="decimal"><span class="field-hint">Used to discount future values to today's money</span></div>
+        <div class="field"><label>Gratuity Ceiling Growth (% p.a.)</label><input type="number" id="gratuityGrowth" value="6" step="0.5" min="0" max="20" inputmode="decimal"><span class="field-hint">Past growth ~7.3% p.a. (₹3.5L in 1996 → ₹10L in 2006 → ₹20L in 2016 → ₹25L in 2024)</span></div>
+        <div class="field"><label>Inflation Rate for PV (% p.a.)</label><input type="number" id="inflationRate" value="5.5" step="0.5" min="1" max="20" inputmode="decimal"><span class="field-hint">Used to discount future values to today's money</span></div>
       </div>
     </div>
 
@@ -801,6 +852,82 @@ const UGC_PAY = { asst: 57700, lvl11: 68900, lvl12: 79800, assoc: 131400, prof: 
 const CPC6_PAY = { asst: 21600, lvl11: 22600, lvl12: 23600, assoc: 46400, prof: 47400 };
 const FITMENT_6TO7 = 2.57; // Official 7th CPC / UGC uniform pay-fixation fitment factor
 const INCR = 0.03;
+
+// ═════════ PROJECTION SCENARIOS ═════════
+const SCENARIOS = {
+  min: {
+    en: 'Minimum (Worst Scenario)', mr: 'किमान (प्रतिकूल स्थिती)',
+    npsReturn: 5, annuityRate: 4, fdRate: 5, daGrowth: 4,
+    gratuityGrowth: 5, inflationRate: 8, cpcFactor: 1.5
+  },
+  mod: {
+    en: 'Moderate (Present Scenario)', mr: 'मध्यम (सध्याची स्थिती)',
+    npsReturn: 8, annuityRate: 6, fdRate: 5.9, daGrowth: 5,
+    gratuityGrowth: 6, inflationRate: 5.5, cpcFactor: 1.8
+  },
+  max: {
+    en: 'Maximum (Optimistic Scenario)', mr: 'कमाल (आशावादी स्थिती)',
+    npsReturn: 12, annuityRate: 8, fdRate: 6.9, daGrowth: 6,
+    gratuityGrowth: 7, inflationRate: 5, cpcFactor: 1.96
+  }
+};
+let ACTIVE_SCENARIO = 'mod';
+const SCENARIO_FIELDS = ['npsReturn','annuityRate','fdRate','daGrowth','gratuityGrowth','inflationRate','cpc8factor','cpc9factor','cpc10factor'];
+
+function updateScenarioUI(key) {
+  ACTIVE_SCENARIO = key;
+  const map = { min: 'scBtnMin', mod: 'scBtnMod', max: 'scBtnMax' };
+  Object.entries(map).forEach(([k, id]) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    const on = (k === key);
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const note = document.getElementById('scCustomNote');
+  if (note) note.style.display = (key === 'custom') ? 'block' : 'none';
+}
+
+function applyScenario(key) {
+  const s = SCENARIOS[key];
+  if (!s) return;
+  document.getElementById('npsReturn').value      = s.npsReturn;
+  document.getElementById('annuityRate').value    = s.annuityRate;
+  document.getElementById('fdRate').value         = s.fdRate;
+  document.getElementById('daGrowth').value       = s.daGrowth;
+  document.getElementById('gratuityGrowth').value = s.gratuityGrowth;
+  document.getElementById('inflationRate').value  = s.inflationRate;
+  document.getElementById('cpc8factor').value     = s.cpcFactor;
+  document.getElementById('cpc9factor').value     = s.cpcFactor;
+  document.getElementById('cpc10factor').value    = s.cpcFactor;
+  updateScenarioUI(key);
+  computeDerived();
+}
+
+function detectScenarioFromInputs() {
+  const vals = {
+    npsReturn:      parseFloat(document.getElementById('npsReturn').value),
+    annuityRate:    parseFloat(document.getElementById('annuityRate').value),
+    fdRate:         parseFloat(document.getElementById('fdRate').value),
+    daGrowth:       parseFloat(document.getElementById('daGrowth').value),
+    gratuityGrowth: parseFloat(document.getElementById('gratuityGrowth').value),
+    inflationRate:  parseFloat(document.getElementById('inflationRate').value),
+    cpc8factor:     parseFloat(document.getElementById('cpc8factor').value),
+    cpc9factor:     parseFloat(document.getElementById('cpc9factor').value),
+    cpc10factor:    parseFloat(document.getElementById('cpc10factor').value)
+  };
+  const eq = (a, b) => Math.abs(a - b) < 1e-6;
+  for (const [k, s] of Object.entries(SCENARIOS)) {
+    if (eq(vals.npsReturn, s.npsReturn) && eq(vals.annuityRate, s.annuityRate) &&
+        eq(vals.fdRate, s.fdRate) && eq(vals.daGrowth, s.daGrowth) &&
+        eq(vals.gratuityGrowth, s.gratuityGrowth) && eq(vals.inflationRate, s.inflationRate) &&
+        eq(vals.cpc8factor, s.cpcFactor) && eq(vals.cpc9factor, s.cpcFactor) && eq(vals.cpc10factor, s.cpcFactor)) {
+      updateScenarioUI(k);
+      return;
+    }
+  }
+  updateScenarioUI('custom');
+}
 
 // ═════════ THEME (Dark / Light / System) ═════════
 let THEME_PREF = 'system';
@@ -1031,6 +1158,15 @@ const MR_DICT = {
   "Auto-computed": "आपोआप मोजले जाते",
   "Last day of the month of turning retirement age (born on the 1st: previous month-end)": "सेवानिवृत्तीचे वय पूर्ण होणाऱ्या महिन्याच्या शेवटच्या दिवशी (1 तारखेला जन्म असल्यास मागील महिन्याच्या शेवटी)",
   "Total Service (Years)": "एकूण सेवा (वर्षे)",
+  "Projection Scenario": "अंदाज परिस्थिती (Scenario)",
+  "Choose an economic assumption preset below. Selecting a scenario automatically updates NPS return, annuity, FD, DA, gratuity growth, inflation, and CPC fitment factors.": "खालील आर्थिक गृहीतकांपैकी योग्य पर्याय निवडा. पर्याय निवडल्यास NPS परतावा, ॲन्युइटी, FD, DA, उपदान वाढ, महागाई आणि वेतन आयोग फिटमेंट फॅक्टर आपोआप बदलतात.",
+  "Worst Scenario": "किमान / प्रतिकूल स्थिती",
+  "Minimum Consideration": "किमान विचार (Minimum)",
+  "Present Scenario": "सध्याची / मध्यम स्थिती",
+  "Moderate Consideration": "मध्यम विचार (Moderate)",
+  "Optimistic Scenario": "कमाल / आशावादी स्थिती",
+  "Maximum Consideration": "कमाल विचार (Maximum)",
+  "✎ Custom parameters active (edited in Advance Configuration)": "✎ सानुकूल (Custom) मूल्ये लागू आहेत (प्रगत सेटिंग्जमध्ये बदललेली)",
   "Advance Configuration": "प्रगत सेटिंग्ज (Advance Configuration)",
   "Pay Scale Configuration": "वेतनश्रेणी सेटिंग्ज",
   "If joined before January 1, 2016, 6th CPC grade pay is used first; 7th CPC (fitment 2.57×) is applied automatically from January 2016. All CAS promotion years are counted from date of joining (enter 0 to skip a stage).": "1 जानेवारी 2016 पूर्वी रुजू झाले असल्यास आधी 6 व्या वेतन आयोगातील ग्रेड पे वापरला जातो; जानेवारी 2016 पासून 7 वा वेतन आयोग (फिटमेंट 2.57×) आपोआप लागू होतो. सर्व CAS पदोन्नतींची वर्षे रुजू होण्याच्या तारखेपासून मोजली जातात (एखादा टप्पा वगळण्यासाठी 0 टाका).",
@@ -1309,6 +1445,11 @@ onReady(() => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('change', computeDerived);
   });
+  SCENARIO_FIELDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', detectScenarioFromInputs);
+  });
+  applyScenario('mod');
 });
 
 function mkChart(id, type, data, opts) {
@@ -1688,7 +1829,11 @@ function calculate(noScroll) {
     empNameEl.style.display = 'none';
   }
 
+  const scLabel = SCENARIOS[ACTIVE_SCENARIO]
+    ? L(SCENARIOS[ACTIVE_SCENARIO].en, SCENARIOS[ACTIVE_SCENARIO].mr)
+    : L('Custom', 'सानुकूल (Custom)');
   document.getElementById('summaryChips').innerHTML = [
+    `<div class="chip">${L('Scenario','स्थिती')}: <strong>${scLabel}</strong></div>`,
     `<div class="chip">${L('Service','सेवा')}: <strong>${totalYrs.toFixed(1)} ${L('yrs','वर्षे')}</strong></div>`,
     `<div class="chip">${L('Retires','सेवानिवृत्ती')}: <strong>${retD.toLocaleDateString(LOC(),{month:'short',year:'numeric'})} (${L('Age','वय')} ${retAge})</strong></div>`,
     `<div class="chip">${L('Last Basic','शेवटचे मूळ वेतन')}: <strong>${fmt(retBasic)}</strong></div>`,

@@ -646,7 +646,8 @@
           <input type="number" id="daAtRetirement" placeholder="Auto-computed — override if needed" step="any" min="0" inputmode="decimal" style="color:var(--accent3);">
           <span class="field-hint">Auto-filled from the last pay-commission reset + growth. Type any value to override it; clear the box or tap Reset to go back to auto.</span>
         </div>
-        <div class="field"><label>Gratuity Ceiling (₹)</label><input type="number" id="gratuityCap" value="2500000" step="100000" min="0" inputmode="numeric"><span class="field-hint">Central govt: ₹25 lakh (from 1 Jan 2024). State / aided colleges: enter the ceiling in your rules.</span></div>
+        <div class="field"><label>Present Gratuity Ceiling (₹)</label><input type="number" id="gratuityCap" value="2500000" step="100000" min="0" inputmode="numeric"><span class="field-hint">Current cap: ₹25 lakh (from 1 Jan 2024). Enter 0 for no cap.</span></div>
+        <div class="field"><label>Gratuity Ceiling Growth (% p.a.)</label><input type="number" id="gratuityGrowth" value="7" step="0.5" min="0" max="20" inputmode="decimal"><span class="field-hint">Past growth ~7.3% p.a. (₹3.5L in 1996 → ₹10L in 2006 → ₹20L in 2016 → ₹25L in 2024)</span></div>
         <div class="field"><label>Inflation Rate for PV (% p.a.)</label><input type="number" id="inflationRate" value="6" step="0.5" min="1" max="20" inputmode="decimal"><span class="field-hint">Used to discount future values to today's money</span></div>
       </div>
     </div>
@@ -696,7 +697,7 @@
         <div class="metric"><div class="metric-label">Projected Total Corpus</div><div class="metric-value highlight-nps" id="npsTotalCorpus">—</div><div class="metric-sub">At retirement</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvNpsCorpus">—</span></div></div>
         <div class="metric"><div class="metric-label">Lump Sum (60% withdrawal)</div><div class="metric-value" id="npsLumpsum">—</div><div class="metric-sub" id="npsLumpsumNote">Tax-free on retirement withdrawal</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvNpsLumpsum">—</span></div></div>
         <div class="metric"><div class="metric-label">Monthly Pension (Annuity + FD Interest)</div><div class="metric-value highlight-nps" id="npsMonthlyPension">—</div><div class="metric-sub" id="npsAnnuityNote">—</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvNpsPension">—</span>/mo</div></div>
-        <div class="metric"><div class="metric-label">Gratuity</div><div class="metric-value" id="npsGratuity">—</div><div class="metric-sub">¼ × (Basic+DA) × completed half-years (capped)</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvNpsGratuity">—</span></div></div>
+        <div class="metric"><div class="metric-label">Future Gratuity</div><div class="metric-value" id="npsGratuity">—</div><div class="metric-sub" id="npsGratuityNote">Projected with future ceiling growth</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvNpsGratuity">—</span></div></div>
       </div>
 
       <div class="scheme-card ups">
@@ -706,7 +707,7 @@
         <div class="metric"><div class="metric-label">Pension incl. Dearness Relief (at retirement)</div><div class="metric-value highlight-ups" id="upsPensionDR">—</div><div class="metric-sub">Pension + DR @ estimated DA %</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvUpsPensionDR">—</span>/mo</div></div>
         <div class="metric"><div class="metric-label">Family Pension</div><div class="metric-value" style="font-size:16px;" id="upsFamily">—</div><div class="metric-sub">60% of pension drawn at time of death + dearness relief</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvUpsFamily">—</span>/mo</div></div>
         <div class="metric"><div class="metric-label">Lump Sum at Retirement</div><div class="metric-value" id="upsLumpsum">—</div><div class="metric-sub" id="upsLumpsumNote">1/10 of (Basic+DA) per 6m block</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvUpsLumpsum">—</span></div></div>
-        <div class="metric"><div class="metric-label">Gratuity</div><div class="metric-value" id="upsGratuity">—</div><div class="metric-sub">¼ × (Basic+DA) × completed half-years (capped)</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvUpsGratuity">—</span></div></div>
+        <div class="metric"><div class="metric-label">Future Gratuity</div><div class="metric-value" id="upsGratuity">—</div><div class="metric-sub" id="upsGratuityNote">Projected with future ceiling growth</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvUpsGratuity">—</span></div></div>
         <div class="metric"><div class="metric-label">DA-linked Inflation Protection</div><div class="metric-value" style="font-size:16px;color:var(--accent3);">✓ Yes</div><div class="metric-sub">Pension rises with DA revisions</div></div>
       </div>
 
@@ -716,7 +717,7 @@
         <div class="metric"><div class="metric-label">Assured Monthly Pension</div><div class="metric-value highlight-rnps" id="rnpsPension">—</div><div class="metric-sub" id="rnpsPensionNote">—</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvRnpsPension">—</span>/mo</div></div>
         <div class="metric"><div class="metric-label">Pension incl. Dearness Relief (at retirement)</div><div class="metric-value" id="rnpsPensionDR">—</div><div class="metric-sub">Pension + DR @ estimated DA %</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvRnpsPensionDR">—</span>/mo</div></div>
         <div class="metric"><div class="metric-label">NPS Corpus Treatment</div><div class="metric-value" style="font-size:15px;" id="rnpsCorpusNote">—</div><div class="metric-sub">60% deposited with Govt · 40% annuity (adjusted against pension) · no NPS lump sum</div></div>
-        <div class="metric"><div class="metric-label">Gratuity</div><div class="metric-value" id="rnpsGratuity">—</div><div class="metric-sub">Retirement gratuity applies under RNPS</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvRnpsGratuity">—</span></div></div>
+        <div class="metric"><div class="metric-label">Future Gratuity</div><div class="metric-value" id="rnpsGratuity">—</div><div class="metric-sub" id="rnpsGratuityNote">Projected with future ceiling growth</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvRnpsGratuity">—</span></div></div>
         <div class="metric"><div class="metric-label">Family Pension</div><div class="metric-value" style="font-size:16px;" id="rnpsFamily">—</div><div class="metric-sub">60% of admissible pension + dearness relief</div><div class="pv-badge"><span class="pv-lbl">PV Today →</span><span id="pvRnpsFamily">—</span>/mo</div></div>
       </div>
     </div>
@@ -1141,8 +1142,10 @@ const MR_DICT = {
   "↺ Reset to auto": "↺ आपोआप मूल्यावर परत",
   "Auto-computed — override if needed": "आपोआप मोजले जाते — हवे असल्यास बदला",
   "Auto-filled from the last pay-commission reset + growth. Type any value to override it; clear the box or tap Reset to go back to auto.": "शेवटच्या वेतन आयोगानंतरच्या शून्यीकरण + वाढीवरून आपोआप भरले जाते. कोणतीही किंमत टाकून बदला; पुन्हा आपोआप हवे असल्यास रकाना रिकामा करा किंवा 'आपोआप मूल्यावर परत' दाबा.",
-  "Gratuity Ceiling (₹)": "उपदान कमाल मर्यादा (₹)",
-  "Central govt: ₹25 lakh (from 1 Jan 2024). State / aided colleges: enter the ceiling in your rules.": "केंद्र शासन: ₹25 लाख (1 जानेवारी 2024 पासून). राज्य / अनुदानित महाविद्यालये: तुमच्या नियमांतील मर्यादा भरा.",
+  "Present Gratuity Ceiling (₹)": "सध्याची उपदान कमाल मर्यादा (₹)",
+  "Current cap: ₹25 lakh (from 1 Jan 2024). Enter 0 for no cap.": "सध्याची मर्यादा: ₹25 लाख (1 जानेवारी 2024 पासून). मर्यादा नको असल्यास 0 टाका.",
+  "Gratuity Ceiling Growth (% p.a.)": "उपदान मर्यादा वाढीचा दर (% वार्षिक)",
+  "Past growth ~7.3% p.a. (₹3.5L in 1996 → ₹10L in 2006 → ₹20L in 2016 → ₹25L in 2024)": "मागील वाढ ~7.3% वार्षिक (1996: ₹3.5L → 2006: ₹10L → 2016: ₹20L → 2024: ₹25L)",
   "Inflation Rate for PV (% p.a.)": "वर्तमान मूल्यासाठी महागाई दर (% वार्षिक)",
   "Used to discount future values to today's money": "भविष्यातील रकमा आजच्या मूल्यात आणण्यासाठी वापरला जातो",
   "⚡ Calculate Pension Benefits": "⚡ पेन्शन लाभ मोजा",
@@ -1158,7 +1161,7 @@ const MR_DICT = {
   "Tax-free on retirement withdrawal": "सेवानिवृत्तीवेळी काढताना करमुक्त",
   "Monthly Pension (Annuity + FD Interest)": "मासिक पेन्शन (ॲन्युइटी + FD व्याज)",
   "/mo": "/महिना",
-  "Gratuity": "उपदान (ग्रॅच्युइटी)",
+  "Future Gratuity": "भविष्यातील उपदान (ग्रॅच्युइटी)",
   "¼ × (Basic+DA) × completed half-years (capped)": "¼ × (मूळ वेतन+DA) × पूर्ण सहामाही (कमाल मर्यादेसह)",
   "Unified Pension Scheme": "एकीकृत पेन्शन योजना (UPS)",
   "UPS Benefit": "UPS लाभ",
@@ -1204,7 +1207,7 @@ const MR_DICT = {
   "Higher Education Pension Calculator · UGC Pay Commission Reference Tool · 2026": "उच्च शिक्षण पेन्शन कॅल्क्युलेटर · UGC वेतन आयोग संदर्भ साधन · 2026"
 };
 
-const SKIP_SEL = '#careerTimeline,#payTable,#reportEmpName,#summaryChips,#winnerText,#winnerSub,#pvInsightText,#startingBasicHint,#upsPensionNote,#upsLumpsumNote,#rnpsPensionNote,#rnpsCorpusNote,#npsAnnuityNote,#npsLumpsumNote,.lang-toggle,script,style';
+const SKIP_SEL = '#careerTimeline,#payTable,#reportEmpName,#summaryChips,#winnerText,#winnerSub,#pvInsightText,#startingBasicHint,#upsPensionNote,#upsLumpsumNote,#rnpsPensionNote,#rnpsCorpusNote,#npsAnnuityNote,#npsLumpsumNote,#npsGratuityNote,#upsGratuityNote,#rnpsGratuityNote,.lang-toggle,script,style';
 
 function applyLang() {
   document.documentElement.lang = LANG;
@@ -1391,6 +1394,7 @@ function calculate(noScroll) {
   const anchorBasic = parseFloat(document.getElementById('currentBasic').value) || 0;
   const incMonth    = parseInt(document.getElementById('incMonth').value, 10) || 7;
   const gratCap     = parseFloat(document.getElementById('gratuityCap').value) || 0;
+  const gratGrowth  = (parseFloat(document.getElementById('gratuityGrowth').value) || 0) / 100;
 
   const CPC7_YEAR = 2016; // 7th CPC effective January 1, 2016
 
@@ -1628,8 +1632,10 @@ function calculate(noScroll) {
     }
   }
 
-  const gratPeriods = totalYrs >= 5 ? Math.min(33, Math.floor((totalYrs * 12 + 3) / 6)) : 0;
-  const gratuityCCS = Math.min(0.25 * retBasic * (1 + retDA / 100) * gratPeriods, gratCap > 0 ? gratCap : Infinity);
+  const gratPeriods   = totalYrs >= 5 ? Math.min(33, Math.floor((totalYrs * 12 + 3) / 6)) : 0;
+  const futureGratCap = gratCap > 0 ? Math.round(gratCap * Math.pow(1 + gratGrowth, yToR)) : 0;
+  const rawGratuity   = 0.25 * retBasic * (1 + retDA / 100) * gratPeriods;
+  const gratuityCCS   = Math.min(rawGratuity, futureGratCap > 0 ? futureGratCap : Infinity);
 
   const UPS_MIN = 10000;
   const upsEligible     = totalYrs >= 10;
@@ -1742,6 +1748,15 @@ function calculate(noScroll) {
   document.getElementById('rnpsPensionDR').textContent  = rnpsEligible ? `₹${Math.round(rnpsPensionDR).toLocaleString('en-IN')}${MO()}` : '—';
   document.getElementById('rnpsCorpusNote').textContent = L(`Govt: ${fmt(npsTotalCorpus*0.6)} · Annuity: ${fmt(npsTotalCorpus*0.4)}`, `शासन: ${fmt(npsTotalCorpus*0.6)} · ॲन्युइटी: ${fmt(npsTotalCorpus*0.4)}`);
   document.getElementById('rnpsGratuity').textContent   = fmt(rnpsGratuity);
+  const gratNoteText = totalYrs < 5
+    ? L('Requires minimum 5 years of service', 'किमान 5 वर्षे सेवा आवश्यक')
+    : (futureGratCap > 0
+      ? L(`¼ × (Basic+DA) × ${gratPeriods} half-yrs · Future cap: ${fmt(futureGratCap)} (@ ${(gratGrowth*100).toFixed(1).replace(/\.0$/,'')}%/yr)`,
+          `¼ × (मूळ+DA) × ${gratPeriods} सहामाही · भविष्यातील मर्यादा: ${fmt(futureGratCap)} (@ ${(gratGrowth*100).toFixed(1).replace(/\.0$/,'')}%/वर्ष)`)
+      : L(`¼ × (Basic+DA) × ${gratPeriods} half-yrs (uncapped)`, `¼ × (मूळ+DA) × ${gratPeriods} सहामाही (मर्यादेशिवाय)`));
+  document.getElementById('npsGratuityNote').textContent  = gratNoteText;
+  document.getElementById('upsGratuityNote').textContent  = gratNoteText;
+  document.getElementById('rnpsGratuityNote').textContent = gratNoteText;
   document.getElementById('rnpsFamily').textContent     = rnpsEligible ? `₹${Math.round(rnpsFamily).toLocaleString('en-IN')}${MO()}` : '—';
 
   const pvFactor        = 1 / Math.pow(1 + inflation, yToR);
@@ -1811,7 +1826,7 @@ function calculate(noScroll) {
       ]
     }, BASE_OPTS(L('Monthly Pension (₹)','मासिक पेन्शन (₹)')));
 
-    const lumpLabels = [L('NPS Corpus','NPS कॉर्पस'),L('NPS Lump Sum','NPS एकरकमी'),L('NPS Gratuity','NPS उपदान'),L('UPS Lump Sum','UPS एकरकमी'),L('UPS Gratuity','UPS उपदान'),L('RNPS Gratuity','RNPS उपदान')];
+    const lumpLabels = [L('NPS Corpus','NPS कॉर्पस'),L('NPS Lump Sum','NPS एकरकमी'),L('NPS Future Gratuity','NPS भविष्यातील उपदान'),L('UPS Lump Sum','UPS एकरकमी'),L('UPS Future Gratuity','UPS भविष्यातील उपदान'),L('RNPS Future Gratuity','RNPS भविष्यातील उपदान')];
     const lumpData   = [Math.round(npsTotalCorpus),Math.round(npsLumpsum),Math.round(npsGratuity),Math.round(upsTotalLumpsum),Math.round(upsGratuity),Math.round(rnpsGratuity)];
     const lumpBg     = [alpha(ct.nps,.82),alpha(ct.nps,.52),alpha(ct.green,.65),alpha(ct.ups,.82),alpha(ct.ups,.52),alpha(ct.rnps,.72)];
     const lumpBorder = [ct.nps,ct.nps,ct.green,ct.ups,ct.ups,ct.rnps];
@@ -1849,7 +1864,7 @@ function calculate(noScroll) {
     const pvNominals = [npsTotalCorpus,npsLumpsum,npsMonthlyPension*12,npsGratuity,upsPensionDR*12,upsTotalLumpsum,upsGratuity,rnpsPensionDR*12,rnpsGratuity];
     const pvReals    = [pvNpsCorpus,pvNpsLumpsum,pvNpsPension*12,pvNpsGratuity,pvUpsPensionDR*12,pvUpsLumpsum,pvUpsGratuity,pvRnpsPensionDR*12,pvRnpsGratuity];
     mkChart('chartPvcompare','bar',{
-      labels:[L('NPS Corpus','NPS कॉर्पस'),L('NPS Lump Sum','NPS एकरकमी'),L('NPS Monthly×12','NPS मासिक×12'),L('NPS Gratuity','NPS उपदान'),L('UPS Monthly×12 (DR)','UPS मासिक×12 (DR)'),L('UPS Lump Sum','UPS एकरकमी'),L('UPS Gratuity','UPS उपदान'),L('RNPS Monthly×12 (DR)','RNPS मासिक×12 (DR)'),L('RNPS Gratuity','RNPS उपदान')],
+      labels:[L('NPS Corpus','NPS कॉर्पस'),L('NPS Lump Sum','NPS एकरकमी'),L('NPS Monthly×12','NPS मासिक×12'),L('NPS Future Gratuity','NPS भविष्यातील उपदान'),L('UPS Monthly×12 (DR)','UPS मासिक×12 (DR)'),L('UPS Lump Sum','UPS एकरकमी'),L('UPS Future Gratuity','UPS भविष्यातील उपदान'),L('RNPS Monthly×12 (DR)','RNPS मासिक×12 (DR)'),L('RNPS Future Gratuity','RNPS भविष्यातील उपदान')],
       datasets:[
         {label:L('Nominal (Future ₹)','नाममात्र (भविष्यातील ₹)'), data:pvNominals.map(Math.round), backgroundColor:alpha(ct.nps,.55), borderColor:ct.nps, borderWidth:2, borderRadius:6},
         {label:L(`Real PV @ ${Math.round(inflation*100)}% inflation`,`वास्तविक PV @ ${Math.round(inflation*100)}% महागाई`), data:pvReals.map(Math.round), backgroundColor:alpha(ct.ups,.65), borderColor:ct.ups, borderWidth:2, borderRadius:6},

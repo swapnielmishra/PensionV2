@@ -332,6 +332,73 @@
   .btn-pdf:hover { background:var(--accent-hover); }
   .btn-pdf:disabled { opacity:.65; cursor:wait; }
 
+  /* ── Disclaimer Modal ── */
+  .disc-link-btn {
+    background:none; border:none; padding:0; margin-left:6px;
+    color:var(--accent); font-family:inherit; font-size:inherit; font-weight:700;
+    text-decoration:underline; text-underline-offset:3px; cursor:pointer;
+  }
+  .disc-link-btn:hover { color:var(--accent-hover); }
+  .footer-disc-btn {
+    margin-top:4px; padding:6px 14px; border-radius:100px;
+    background:var(--surface2); border:1px solid var(--border);
+    color:var(--muted); font-family:inherit; font-size:11.5px; font-weight:600;
+    cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; gap:6px;
+  }
+  .footer-disc-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+  .modal-backdrop {
+    position:fixed; inset:0; z-index:100;
+    background:rgba(0,0,0,.62); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    display:none; align-items:center; justify-content:center; padding:16px;
+    animation:fadeIn .2s ease;
+  }
+  .modal-backdrop.open { display:flex; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  .modal-box {
+    background:var(--surface); border:1px solid var(--border); border-radius:18px;
+    max-width:680px; width:100%; max-height:86vh;
+    display:flex; flex-direction:column; overflow:hidden;
+    box-shadow:0 20px 50px rgba(0,0,0,.35);
+  }
+  .modal-head {
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:18px 22px; border-bottom:1px solid var(--border); background:var(--surface2);
+  }
+  .modal-title {
+    font-family:'Playfair Display','Noto Serif Devanagari',serif;
+    font-size:18px; font-weight:700; color:var(--text);
+    display:flex; align-items:center; gap:8px;
+  }
+  .modal-close {
+    width:34px; height:34px; border-radius:50%; border:1px solid var(--border);
+    background:var(--surface); color:var(--muted); font-size:18px; line-height:1;
+    cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
+    transition:all .2s; flex-shrink:0;
+  }
+  .modal-close:hover { border-color:var(--accent); color:var(--accent); }
+  .modal-body {
+    padding:20px 22px; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    font-size:13.5px; color:var(--muted); line-height:1.65;
+  }
+  .disc-list { list-style:none; counter-reset:disc; display:flex; flex-direction:column; gap:12px; }
+  .disc-list li {
+    counter-increment:disc; position:relative; padding:12px 14px 12px 40px;
+    background:var(--surface2); border:1px solid var(--border); border-radius:10px;
+  }
+  .disc-list li::before {
+    content:counter(disc); position:absolute; left:12px; top:12px;
+    width:20px; height:20px; border-radius:50%;
+    background:var(--badge-bg); border:1px solid var(--badge-border);
+    color:var(--accent); font-family:'DM Mono',sans-serif; font-size:11px; font-weight:700;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .disc-list li strong { color:var(--text); }
+  .modal-foot {
+    padding:14px 22px; border-top:1px solid var(--border); background:var(--surface2);
+    display:flex; justify-content:flex-end;
+  }
+
   /* ── Footer ── */
   footer { border-top:1px solid var(--border); padding:28px 0 24px; margin-top:44px; text-align:center; }
   .footer-inner { display:inline-flex; flex-direction:column; align-items:center; gap:10px; }
@@ -387,7 +454,8 @@
   .pdf-export-mode .action-row,
   .pdf-export-mode .chart-tabs,
   .pdf-export-mode .table-hint,
-  .pdf-export-mode .visual-compare-card { display:none !important; }
+  .pdf-export-mode .visual-compare-card,
+  .pdf-export-mode .disc-link-btn { display:none !important; }
   .pdf-export-mode .card,
   .pdf-export-mode .scheme-card,
   .pdf-export-mode .winner-banner,
@@ -445,7 +513,7 @@
     }
     body { background:#ffffff !important; color:#111827 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     body::before, body::after { display:none !important; }
-    .top-bar, .top-actions, .action-row, .chart-tabs, .adv-link, .calc-btn, #form-section, .table-hint, .visual-compare-card, footer { display:none !important; }
+    .top-bar, .top-actions, .action-row, .chart-tabs, .adv-link, .calc-btn, #form-section, .table-hint, .visual-compare-card, footer, .modal-backdrop, .disc-link-btn { display:none !important; }
     header { padding:10px 0 8px; margin-bottom:12px; border-bottom:2px solid #d1d5db; }
     .header-badge { background:#f3f4f6; border-color:#d1d5db; color:#374151; }
     .report-emp-name { background:#f9fafb !important; border:1px solid #d1d5db !important; color:#111827 !important; }
@@ -821,7 +889,7 @@
       </div>
     </div>
 
-    <div class="disclaimer">⚠️ <strong>Disclaimer:</strong> Projections are based on assumptions about future pay commissions, DA rates, and NPS returns. Actual benefits may vary. Future CPC fitment factors are estimated, not officially announced. CAS promotions are applied after completing specified years from joining, per UGC CAS norms. NPS corpus is market-linked. UPS availability depends on institution adoption. Consult your institution's finance cell and a certified financial advisor for official figures.</div>
+    <div class="disclaimer">⚠️ <strong>Disclaimer:</strong> This independent, non-official tool is for informational and educational purposes only. All scenario presets, future Pay Commissions (8th/9th/10th CPC), fitment factors, DA/DR growth, Future Gratuity ceiling growth, and Present Value (PV) estimates are illustrative assumptions and not guaranteed. NPS corpus, annuity, and FD rates are market-linked. Eligibility and benefits remain subject to official Government Resolutions (GRs), UGC, PFRDA, and Income Tax rules. All data stays locally in your browser. Consult your institution's Finance/Accounts Cell or a certified financial advisor before making formal pension decisions. <button type="button" class="disc-link-btn" onclick="openDisclaimer()">Read Full Disclaimer</button></div>
 
     <div class="action-row">
       <button type="button" class="btn-pdf" id="pdfBtnBottom" onclick="saveAsPDF()">📄 Save Result as PDF</button>
@@ -844,8 +912,23 @@
     </div>
     <div class="footer-divider"></div>
     <div class="footer-copy">Higher Education Pension Calculator · UGC Pay Commission Reference Tool · 2026</div>
+    <button type="button" class="footer-disc-btn" onclick="openDisclaimer()">⚠️ <span>Disclaimer &amp; Privacy Notice</span></button>
   </div>
 </footer>
+
+<!-- ══════════════════════ DISCLAIMER MODAL ══════════════════════ -->
+<div class="modal-backdrop" id="disclaimerModal" role="dialog" aria-modal="true" aria-labelledby="discModalTitle" onclick="if(event.target===this) closeDisclaimer()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="discModalTitle">⚠️ <span>Disclaimer — Higher Education Pension Calculator</span></div>
+      <button type="button" class="modal-close" onclick="closeDisclaimer()" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body" id="discModalBody"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn-primary-soft" style="min-height:40px;padding:8px 20px;" onclick="closeDisclaimer()">Close</button>
+    </div>
+  </div>
+</div>
 
 <script>
 const UGC_PAY = { asst: 57700, lvl11: 68900, lvl12: 79800, assoc: 131400, prof: 144200 };
@@ -1336,14 +1419,18 @@ const MR_DICT = {
   "Basic Pay (₹)": "मूळ वेतन (₹)",
   "Gross Pay (₹)": "एकूण वेतन (₹)",
   "Disclaimer:": "अस्वीकरण:",
-  "Projections are based on assumptions about future pay commissions, DA rates, and NPS returns. Actual benefits may vary. Future CPC fitment factors are estimated, not officially announced. CAS promotions are applied after completing specified years from joining, per UGC CAS norms. NPS corpus is market-linked. UPS availability depends on institution adoption. Consult your institution's finance cell and a certified financial advisor for official figures.": "भविष्यातील वेतन आयोग, DA दर आणि NPS परतावा याबाबतच्या गृहीतकांवर हे अंदाज आधारित आहेत. प्रत्यक्ष लाभ वेगळे असू शकतात. भविष्यातील आयोगांचे फिटमेंट फॅक्टर अंदाजित आहेत, अधिकृतपणे जाहीर झालेले नाहीत. UGC CAS नियमांनुसार, रुजू झाल्यापासून ठरावीक वर्षे पूर्ण झाल्यावर पदोन्नती गृहीत धरली आहे. NPS कॉर्पस बाजाराशी निगडित आहे. UPS ची उपलब्धता संस्थेने ती स्वीकारण्यावर अवलंबून आहे. अधिकृत आकडेवारीसाठी तुमच्या संस्थेच्या वित्त विभागाचा व प्रमाणित आर्थिक सल्लागाराचा सल्ला घ्या.",
+  "This independent, non-official tool is for informational and educational purposes only. All scenario presets, future Pay Commissions (8th/9th/10th CPC), fitment factors, DA/DR growth, Future Gratuity ceiling growth, and Present Value (PV) estimates are illustrative assumptions and not guaranteed. NPS corpus, annuity, and FD rates are market-linked. Eligibility and benefits remain subject to official Government Resolutions (GRs), UGC, PFRDA, and Income Tax rules. All data stays locally in your browser. Consult your institution's Finance/Accounts Cell or a certified financial advisor before making formal pension decisions.": "हे स्वतंत्र व अनधिकृत साधन केवळ माहिती व शैक्षणिक उद्देशासाठी आहे. सर्व परिस्थिती (Scenarios), भविष्यातील वेतन आयोग (8 वा/9 वा/10 वा), फिटमेंट फॅक्टर, DA/DR वाढ, भविष्यातील उपदान मर्यादा वाढ व वर्तमान मूल्य (PV) हे केवळ अंदाजित गृहीतकांवर आधारित आहेत; ते हमी दिलेले आकडे नाहीत. NPS कॉर्पस, ॲन्युइटी व FD दर बाजाराशी निगडित आहेत. पात्रता व लाभ अधिकृत शासन निर्णय (GR), UGC, PFRDA व आयकर नियमांच्या अधीन राहतील. तुमची सर्व माहिती तुमच्या ब्राउझरमध्येच सुरक्षित राहते. कोणताही अधिकृत पेन्शन निर्णय घेण्यापूर्वी तुमच्या संस्थेच्या वित्त/लेखा विभागाचा किंवा प्रमाणित आर्थिक सल्लागाराचा सल्ला घ्या.",
+  "Read Full Disclaimer": "संपूर्ण अस्वीकरण वाचा",
+  "Disclaimer & Privacy Notice": "अस्वीकरण व गोपनीयता सूचना",
+  "Disclaimer — Higher Education Pension Calculator": "अस्वीकरण — उच्च शिक्षण पेन्शन कॅल्क्युलेटर",
+  "Close": "बंद करा",
   "← Recalculate": "← पुन्हा मोजा",
   "📄 Save Result as PDF": "📄 PDF म्हणून जतन करा",
   "🖨️ Print": "🖨️ प्रिंट करा",
   "Higher Education Pension Calculator · UGC Pay Commission Reference Tool · 2026": "उच्च शिक्षण पेन्शन कॅल्क्युलेटर · UGC वेतन आयोग संदर्भ साधन · 2026"
 };
 
-const SKIP_SEL = '#careerTimeline,#payTable,#reportEmpName,#summaryChips,#winnerText,#winnerSub,#pvInsightText,#startingBasicHint,#upsPensionNote,#upsLumpsumNote,#rnpsPensionNote,#rnpsCorpusNote,#npsAnnuityNote,#npsLumpsumNote,#npsGratuityNote,#upsGratuityNote,#rnpsGratuityNote,.lang-toggle,script,style';
+const SKIP_SEL = '#careerTimeline,#payTable,#reportEmpName,#discModalBody,#summaryChips,#winnerText,#winnerSub,#pvInsightText,#startingBasicHint,#upsPensionNote,#upsLumpsumNote,#rnpsPensionNote,#rnpsCorpusNote,#npsAnnuityNote,#npsLumpsumNote,#npsGratuityNote,#upsGratuityNote,#rnpsGratuityNote,.lang-toggle,script,style';
 
 function applyLang() {
   document.documentElement.lang = LANG;
@@ -1375,6 +1462,7 @@ function setLang(l) {
   applyLang();
   updateStartingPayHint(false);
   computeDerived();
+  if (document.getElementById('disclaimerModal')?.classList.contains('open')) renderDisclaimerBody();
   if (document.getElementById('results').style.display === 'block') calculate(true);
 }
 
@@ -2086,6 +2174,46 @@ function calculate(noScroll) {
   }).join('');
 
 }
+
+// ═════════ DISCLAIMER MODAL ═════════
+function renderDisclaimerBody() {
+  const body = document.getElementById('discModalBody');
+  if (!body) return;
+  const items = [
+    L('<strong>For Informational &amp; Educational Purposes Only:</strong> This application is an independent, non-official reference tool designed solely to help Higher Education faculty and staff estimate and compare retirement benefits under NPS, UPS, and Maharashtra RNPS. It does not constitute official government, university, financial, legal, or tax advice.',
+      '<strong>केवळ माहिती व शैक्षणिक उद्देशासाठी:</strong> हे ॲप एक स्वतंत्र व अनधिकृत संदर्भ साधन असून, उच्च शिक्षण क्षेत्रातील प्राध्यापक व कर्मचाऱ्यांना NPS, UPS आणि महाराष्ट्र RNPS अंतर्गत सेवानिवृत्तीच्या लाभांचा प्राथमिक अंदाज व तुलना करण्यासाठी तयार केले आहे. हा कोणताही अधिकृत शासकीय, विद्यापीठीय, आर्थिक, कायदेशीर किंवा कर सल्ला नाही.'),
+    L('<strong>Estimated Assumptions &amp; Scenarios:</strong> All projections — including scenario presets (Minimum, Moderate, Maximum), future Pay Commissions (8th, 9th, and 10th CPC), fitment factors, Dearness Allowance (DA) / Dearness Relief (DR) growth, Future Gratuity ceiling growth, and inflation discounting (Present Value) — are purely illustrative estimates and not officially announced or guaranteed figures.',
+      '<strong>अंदाजित गृहीतके व परिस्थिती (Scenarios):</strong> यातील सर्व अंदाज — ज्यामध्ये किमान/मध्यम/कमाल पर्याय, भविष्यातील वेतन आयोग (8 वा, 9 वा, 10 वा), फिटमेंट फॅक्टर, महागाई भत्ता (DA/DR) वाढ, भविष्यातील उपदान (Gratuity) मर्यादा वाढ आणि वर्तमान मूल्यासाठी (PV) महागाई दर यांचा समावेश आहे — केवळ अंदाजित गृहीतकांवर आधारित आहेत; ते अधिकृतपणे जाहीर किंवा हमी दिलेले आकडे नाहीत.'),
+    L('<strong>Market-Linked &amp; Rate Fluctuations:</strong> NPS corpus accumulation, annuity rates, and Fixed Deposit (FD) interest rates are subject to market performance, PFRDA regulations, insurer terms, and prevailing bank rates. Actual returns and payouts may vary significantly.',
+      '<strong>बाजार व व्याजदर बदल:</strong> NPS कॉर्पस, ॲन्युइटी दर आणि मुदत ठेव (FD) व्याजदर हे शेअर बाजार, PFRDA नियम, विमा कंपन्या आणि बँकांच्या प्रचलित दरांवर अवलंबून असतात. प्रत्यक्ष मिळणारे लाभ यापेक्षा वेगळे असू शकतात.'),
+    L('<strong>Subject to Official Rules &amp; Notifications:</strong> Pension eligibility, CAS promotions, superannuation age, gratuity ceilings, and the applicability of UPS (Central Government) or RNPS (Maharashtra State Government / Aided Colleges) are strictly governed by official Government Resolutions (GRs), UGC regulations, and PFRDA / Finance Department notifications issued from time to time.',
+      '<strong>अधिकृत शासन निर्णयांच्या अधीन:</strong> पेन्शन पात्रता, UGC CAS पदोन्नती, सेवानिवृत्तीचे वय, उपदान कमाल मर्यादा तसेच UPS (केंद्र शासन) किंवा RNPS (महाराष्ट्र शासन / अनुदानित महाविद्यालये) ची लागूता ही संबंधित शासकीय निर्णय (GR), UGC नियम आणि वित्त विभागाच्या वेळोवेळीच्या अधिसूचनांच्या अधीन राहील.'),
+    L('<strong>Taxation:</strong> Income tax exemptions or liabilities on gratuity, lump-sum withdrawals, monthly pensions, annuities, and FD interest depend on prevailing Income Tax laws and your individual tax slab.',
+      '<strong>आयकर (Taxation):</strong> उपदान, एकरकमी रक्कम, मासिक पेन्शन, ॲन्युइटी आणि FD व्याजावरील कर सवलत किंवा करपात्रता ही प्रचलित आयकर कायदे आणि तुमच्या वैयक्तिक कर स्लॅबनुसार लागू होईल.'),
+    L('<strong>Data Privacy:</strong> This calculator runs entirely in your browser. Any personal details you enter (such as name, date of birth, joining date, basic pay, or NPS corpus) are processed locally on your device and are not collected, transmitted, or stored on any external server.',
+      '<strong>माहितीची गोपनीयता (Privacy):</strong> हे कॅल्क्युलेटर पूर्णपणे तुमच्या ब्राउझरमध्ये चालते. तुम्ही भरलेली कोणतीही वैयक्तिक माहिती (नाव, जन्मतारीख, मूळ वेतन, NPS कॉर्पस इ.) कोणत्याही बाह्य सर्व्हरवर पाठवली किंवा जतन केली जात नाही.'),
+    L('<strong>Limitation of Liability:</strong> While every effort has been made to ensure accuracy, the creator/developer makes no warranties regarding completeness or accuracy and shall not be liable for any financial or career decisions made based on these calculations. Always verify official figures with your institution\'s Finance/Accounts Cell or a certified financial advisor before making any formal pension election.',
+      '<strong>जबाबदारीची मर्यादा:</strong> अचूकतेसाठी सर्वतोपरी प्रयत्न केले असले तरी, या गणनेच्या आधारे घेतलेल्या कोणत्याही आर्थिक किंवा सेवानिवृत्तीच्या निर्णयासाठी या ॲपचे निर्माते/विकसक जबाबदार राहणार नाहीत. कोणताही अधिकृत पेन्शन पर्याय निवडण्यापूर्वी तुमच्या संस्थेच्या वित्त/लेखा विभागाचा किंवा प्रमाणित आर्थिक सल्लागाराचा सल्ला अवश्य घ्यावा.')
+  ];
+  body.innerHTML = '<ol class="disc-list">' + items.map(t => `<li>${t}</li>`).join('') + '</ol>';
+}
+
+function openDisclaimer() {
+  renderDisclaimerBody();
+  const m = document.getElementById('disclaimerModal');
+  if (m) m.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeDisclaimer() {
+  const m = document.getElementById('disclaimerModal');
+  if (m) m.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeDisclaimer();
+});
 
 function resetForm() {
   document.getElementById('form-section').style.display='block';

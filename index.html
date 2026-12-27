@@ -332,6 +332,63 @@
   .btn-pdf:hover { background:var(--accent-hover); }
   .btn-pdf:disabled { opacity:.65; cursor:wait; }
 
+  /* ── Mandatory Disclaimer Gate (Shown First Before App Opens) ── */
+  body.gate-locked .container,
+  body.gate-locked footer { display:none !important; }
+
+  .disc-gate {
+    max-width:760px; margin:28px auto 40px; padding:0 16px; position:relative; z-index:2;
+    animation:fadeSlide .35s ease both;
+  }
+  .disc-gate-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:18px;
+    overflow:hidden; box-shadow:var(--card-shadow);
+  }
+  .disc-gate-head {
+    padding:24px 26px 20px; border-bottom:1px solid var(--border); background:var(--surface2);
+  }
+  .disc-gate-head h2 {
+    font-family:'Playfair Display','Noto Serif Devanagari',serif;
+    font-size:clamp(20px,3.8vw,28px); font-weight:800; color:var(--text); margin-bottom:6px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .disc-gate-head p { font-size:13.5px; color:var(--muted); line-height:1.55; }
+  .disc-gate-body {
+    padding:20px 26px; max-height:54vh; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    font-size:13.5px; color:var(--muted); line-height:1.65;
+  }
+  .disc-gate-foot {
+    padding:18px 26px; border-top:1px solid var(--border); background:var(--surface2);
+    display:flex; flex-direction:column; gap:14px;
+  }
+  .disc-gate-actions { display:flex; flex-wrap:wrap; gap:12px; justify-content:flex-end; }
+  .btn-agree {
+    padding:13px 26px; min-height:48px; border-radius:10px; border:none;
+    background:var(--accent); color:var(--accent-fg);
+    font-family:'DM Sans','Noto Sans Devanagari',sans-serif; font-size:15px; font-weight:700;
+    cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    box-shadow:0 4px 14px rgba(0,0,0,.15);
+  }
+  .btn-agree:hover { background:var(--accent-hover); transform:translateY(-1px); }
+  .btn-decline {
+    padding:13px 22px; min-height:48px; border-radius:10px;
+    background:transparent; border:1px solid rgba(235,87,87,.45); color:var(--accent-red);
+    font-family:'DM Sans','Noto Sans Devanagari',sans-serif; font-size:14.5px; font-weight:600;
+    cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .btn-decline:hover { background:var(--err-bg); }
+  .disc-declined-box {
+    display:none; text-align:center; padding:42px 26px;
+  }
+  .disc-declined-icon { font-size:44px; margin-bottom:12px; }
+  .disc-declined-box h3 {
+    font-family:'Playfair Display','Noto Serif Devanagari',serif;
+    font-size:22px; font-weight:700; color:var(--accent-red); margin-bottom:10px;
+  }
+  .disc-declined-box p {
+    font-size:14px; color:var(--muted); max-width:500px; margin:0 auto 24px; line-height:1.65;
+  }
+
   /* ── Disclaimer Modal ── */
   .disc-link-btn {
     background:none; border:none; padding:0; margin-left:6px;
@@ -437,6 +494,11 @@
     .action-row, .top-actions { flex-direction:column; }
     .action-row button, .top-actions button { width:100%; }
     .pay-ref-grid { grid-template-columns:repeat(2,1fr); }
+    .disc-gate { margin:16px auto 28px; padding:0 12px; }
+    .disc-gate-head, .disc-gate-body, .disc-gate-foot { padding:16px; }
+    .disc-gate-body { max-height:50vh; }
+    .disc-gate-actions { flex-direction:column-reverse; }
+    .disc-gate-actions button { width:100%; }
   }
 
   /* ── PDF Export Mode (forces clean white ink-saving layout during html2pdf capture) ── */
@@ -513,7 +575,7 @@
     }
     body { background:#ffffff !important; color:#111827 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     body::before, body::after { display:none !important; }
-    .top-bar, .top-actions, .action-row, .chart-tabs, .adv-link, .calc-btn, #form-section, .table-hint, .visual-compare-card, footer, .modal-backdrop, .disc-link-btn { display:none !important; }
+    .top-bar, .top-actions, .action-row, .chart-tabs, .adv-link, .calc-btn, #form-section, .table-hint, .visual-compare-card, footer, .modal-backdrop, .disc-link-btn, .disc-gate { display:none !important; }
     header { padding:10px 0 8px; margin-bottom:12px; border-bottom:2px solid #d1d5db; }
     .header-badge { background:#f3f4f6; border-color:#d1d5db; color:#374151; }
     .report-emp-name { background:#f9fafb !important; border:1px solid #d1d5db !important; color:#111827 !important; }
@@ -544,7 +606,7 @@
   }
 </style>
 </head>
-<body>
+<body class="gate-locked">
 
 <!-- ══════════════════════ STICKY TOP BAR ══════════════════════ -->
 <nav class="top-bar" aria-label="Theme and language settings">
@@ -563,6 +625,33 @@
     </div>
   </div>
 </nav>
+
+<!-- ══════════════════════ MANDATORY DISCLAIMER GATE ══════════════════════ -->
+<section class="disc-gate" id="disclaimerGate" aria-labelledby="discGateTitle">
+  <div class="disc-gate-card">
+    <div id="discGateContent">
+      <div class="disc-gate-head">
+        <div class="header-badge" style="margin-bottom:12px;"><span></span>UGC 7th Pay Commission · NPS vs UPS vs RNPS</div>
+        <h2 id="discGateTitle">⚠️ <span>Disclaimer &amp; Terms of Use</span></h2>
+        <p>Please read and accept the disclaimer below to open the Higher Education Pension Calculator.</p>
+      </div>
+      <div class="disc-gate-body" id="discGateBody"></div>
+      <div class="disc-gate-foot">
+        <div class="disc-gate-actions">
+          <button type="button" class="btn-decline" onclick="declineDisclaimer()">✕ <span>I Do Not Agree</span></button>
+          <button type="button" class="btn-agree" onclick="acceptDisclaimer()">✓ <span>I Agree — Open Calculator</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="discDeclinedView" class="disc-declined-box">
+      <div class="disc-declined-icon">🔒</div>
+      <h3>Access Declined</h3>
+      <p>You did not agree to the disclaimer. The Higher Education Pension Calculator cannot be opened without accepting the terms. You may close this tab, or review the disclaimer again to proceed.</p>
+      <button type="button" class="btn-primary-soft" onclick="reviewDisclaimerAgain()">← <span>Review Disclaimer Again</span></button>
+    </div>
+  </div>
+</section>
 
 <div class="container">
 
@@ -1424,13 +1513,20 @@ const MR_DICT = {
   "Disclaimer & Privacy Notice": "अस्वीकरण व गोपनीयता सूचना",
   "Disclaimer — Higher Education Pension Calculator": "अस्वीकरण — उच्च शिक्षण पेन्शन कॅल्क्युलेटर",
   "Close": "बंद करा",
+  "Disclaimer & Terms of Use": "अस्वीकरण व वापराच्या अटी",
+  "Please read and accept the disclaimer below to open the Higher Education Pension Calculator.": "उच्च शिक्षण पेन्शन कॅल्क्युलेटर उघडण्यासाठी कृपया खालील अस्वीकरण वाचा आणि मान्य करा.",
+  "I Do Not Agree": "मला मान्य नाही",
+  "I Agree — Open Calculator": "मला मान्य आहे — कॅल्क्युलेटर उघडा",
+  "Access Declined": "प्रवेश नाकारला",
+  "You did not agree to the disclaimer. The Higher Education Pension Calculator cannot be opened without accepting the terms. You may close this tab, or review the disclaimer again to proceed.": "तुम्ही अस्वीकरण मान्य केले नाही. अटी मान्य केल्याशिवाय उच्च शिक्षण पेन्शन कॅल्क्युलेटर उघडता येणार नाही. तुम्ही हा टॅब बंद करू शकता किंवा पुढे जाण्यासाठी अस्वीकरण पुन्हा वाचू शकता.",
+  "Review Disclaimer Again": "अस्वीकरण पुन्हा वाचा",
   "← Recalculate": "← पुन्हा मोजा",
   "📄 Save Result as PDF": "📄 PDF म्हणून जतन करा",
   "🖨️ Print": "🖨️ प्रिंट करा",
   "Higher Education Pension Calculator · UGC Pay Commission Reference Tool · 2026": "उच्च शिक्षण पेन्शन कॅल्क्युलेटर · UGC वेतन आयोग संदर्भ साधन · 2026"
 };
 
-const SKIP_SEL = '#careerTimeline,#payTable,#reportEmpName,#discModalBody,#summaryChips,#winnerText,#winnerSub,#pvInsightText,#startingBasicHint,#upsPensionNote,#upsLumpsumNote,#rnpsPensionNote,#rnpsCorpusNote,#npsAnnuityNote,#npsLumpsumNote,#npsGratuityNote,#upsGratuityNote,#rnpsGratuityNote,.lang-toggle,script,style';
+const SKIP_SEL = '#careerTimeline,#payTable,#reportEmpName,#discModalBody,#discGateBody,#summaryChips,#winnerText,#winnerSub,#pvInsightText,#startingBasicHint,#upsPensionNote,#upsLumpsumNote,#rnpsPensionNote,#rnpsCorpusNote,#npsAnnuityNote,#npsLumpsumNote,#npsGratuityNote,#upsGratuityNote,#rnpsGratuityNote,.lang-toggle,script,style';
 
 function applyLang() {
   document.documentElement.lang = LANG;
@@ -1462,7 +1558,7 @@ function setLang(l) {
   applyLang();
   updateStartingPayHint(false);
   computeDerived();
-  if (document.getElementById('disclaimerModal')?.classList.contains('open')) renderDisclaimerBody();
+  renderDisclaimerBody();
   if (document.getElementById('results').style.display === 'block') calculate(true);
 }
 
@@ -2177,8 +2273,9 @@ function calculate(noScroll) {
 
 // ═════════ DISCLAIMER MODAL ═════════
 function renderDisclaimerBody() {
-  const body = document.getElementById('discModalBody');
-  if (!body) return;
+  const modalBody = document.getElementById('discModalBody');
+  const gateBody  = document.getElementById('discGateBody');
+  if (!modalBody && !gateBody) return;
   const items = [
     L('<strong>For Informational &amp; Educational Purposes Only:</strong> This application is an independent, non-official reference tool designed solely to help Higher Education faculty and staff estimate and compare retirement benefits under NPS, UPS, and Maharashtra RNPS. It does not constitute official government, university, financial, legal, or tax advice.',
       '<strong>केवळ माहिती व शैक्षणिक उद्देशासाठी:</strong> हे ॲप एक स्वतंत्र व अनधिकृत संदर्भ साधन असून, उच्च शिक्षण क्षेत्रातील प्राध्यापक व कर्मचाऱ्यांना NPS, UPS आणि महाराष्ट्र RNPS अंतर्गत सेवानिवृत्तीच्या लाभांचा प्राथमिक अंदाज व तुलना करण्यासाठी तयार केले आहे. हा कोणताही अधिकृत शासकीय, विद्यापीठीय, आर्थिक, कायदेशीर किंवा कर सल्ला नाही.'),
@@ -2195,7 +2292,33 @@ function renderDisclaimerBody() {
     L('<strong>Limitation of Liability:</strong> While every effort has been made to ensure accuracy, the creator/developer makes no warranties regarding completeness or accuracy and shall not be liable for any financial or career decisions made based on these calculations. Always verify official figures with your institution\'s Finance/Accounts Cell or a certified financial advisor before making any formal pension election.',
       '<strong>जबाबदारीची मर्यादा:</strong> अचूकतेसाठी सर्वतोपरी प्रयत्न केले असले तरी, या गणनेच्या आधारे घेतलेल्या कोणत्याही आर्थिक किंवा सेवानिवृत्तीच्या निर्णयासाठी या ॲपचे निर्माते/विकसक जबाबदार राहणार नाहीत. कोणताही अधिकृत पेन्शन पर्याय निवडण्यापूर्वी तुमच्या संस्थेच्या वित्त/लेखा विभागाचा किंवा प्रमाणित आर्थिक सल्लागाराचा सल्ला अवश्य घ्यावा.')
   ];
-  body.innerHTML = '<ol class="disc-list">' + items.map(t => `<li>${t}</li>`).join('') + '</ol>';
+  const listHtml = '<ol class="disc-list">' + items.map(t => `<li>${t}</li>`).join('') + '</ol>';
+  if (modalBody) modalBody.innerHTML = listHtml;
+  if (gateBody)  gateBody.innerHTML  = listHtml;
+}
+
+function acceptDisclaimer() {
+  document.body.classList.remove('gate-locked');
+  const gate = document.getElementById('disclaimerGate');
+  if (gate) gate.style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function declineDisclaimer() {
+  document.body.classList.add('gate-locked');
+  const content  = document.getElementById('discGateContent');
+  const declined = document.getElementById('discDeclinedView');
+  if (content)  content.style.display  = 'none';
+  if (declined) declined.style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function reviewDisclaimerAgain() {
+  const content  = document.getElementById('discGateContent');
+  const declined = document.getElementById('discDeclinedView');
+  if (declined) declined.style.display = 'none';
+  if (content)  content.style.display  = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function openDisclaimer() {
